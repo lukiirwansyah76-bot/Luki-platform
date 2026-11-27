@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d18">
+<title>LUKI PLATFORM — Creator Video Hub</title>
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--line:#263246;--muted:#9aa8bd;--text:#f4f7fb;--accent:#7c5cff;--cyan:#31d6c5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090d18ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.wrap{width:min(100% - 28px,900px);margin:auto}.top{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:19px;font-weight:850;letter-spacing:.5px}.brand span{color:var(--cyan)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:99px}
+main{padding:24px 0 70px}.hero{padding:24px;border:1px solid #34405b;border-radius:22px;background:radial-gradient(circle at 90% 10%,#47368c88,transparent 42%),linear-gradient(135deg,#151d31,#101827);margin-bottom:20px}
+.eyebrow{color:var(--cyan);font-weight:750;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
+h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:10px 0}.hero p{color:#c0cadd;max-width:570px;margin:0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button,.filelabel{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer;font-size:14px}
+.primary{background:linear-gradient(120deg,var(--accent),#5a9bff);color:white}.secondary{background:#202b40;color:#e8eef8;border:1px solid #34415b}
+input,textarea{font:inherit;color:var(--text);background:#0c1321;border:1px solid var(--line);border-radius:11px;padding:11px;width:100%}
+.upload{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:18px;margin-bottom:24px}
+.upload h2,.section-title{font-size:18px;margin:0 0 12px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
+.filelabel{display:inline-flex;background:#202b40;border:1px dashed #66738b;color:#e8eef8}
+input[type=file]{display:none}.hint{font-size:12px;color:var(--muted);margin-top:9px}
+.feedhead{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.count{color:var(--muted);font-size:12px}
+#feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.video-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+.video-card video{display:block;width:100%;aspect-ratio:9/12;object-fit:contain;background:#05070c}
+.meta{padding:12px}.meta h3{font-size:15px;margin:0 0 5px;overflow-wrap:anywhere}.desc{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+.card-actions{display:flex;align-items:center;gap:8px;margin-top:11px}.card-actions button{padding:7px 10px;font-size:12px;background:#202b40;color:#e8eef8}.card-actions .delete{margin-left:auto;color:#ff9b9b}
+.empty{grid-column:1/-1;text-align:center;padding:36px 18px;border:1px dashed #3b4962;border-radius:16px;color:var(--muted)}
+footer{text-align:center;color:#77869d;font-size:12px;padding:25px 0}
+@media(max-width:560px){#feed{grid-template-columns:1fr}.video-card video{aspect-ratio:16/11}.hero{padding:20px}.wrap{width:min(100% - 22px,900px)}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div class="brand">LUKI <span>PLATFORM</span></div><div class="tag">EARLY BUILD · V0.1</div></div></header>
+<main class="wrap">
+<section class="hero">
+<div class="eyebrow">A home for creators</div>
+<h1>Share your moment.<br>Build your audience.</h1>
+<p>LUKI PLATFORM adalah fondasi awal ruang berbagi video untuk kreator. Mulai dari unggah video, tampilkan di feed, dan kelola konten langsung dari perangkatmu.</p>
+<div class="actions"><button class="primary" onclick="document.getElementById('videoFile').click()">＋ Unggah video</button><button class="secondary" onclick="document.getElementById('feedTitle').scrollIntoView({behavior:'smooth'})">Lihat feed</button></div>
+</section>
+<section class="upload" id="uploadBox">
+<h2>Publikasikan video</h2>
+<div class="field"><label for="videoTitle">Judul video</label><input id="videoTitle" maxlength="90" placeholder="Tulis judul video..."></div>
+<div class="field"><label for="videoDesc">Deskripsi</label><textarea id="videoDesc" rows="2" maxlength="500" placeholder="Ceritakan tentang video ini..."></textarea></div>
+<div class="field"><label>Pilih file video</label><label class="filelabel" for="videoFile">Pilih video dari perangkat</label><input id="videoFile" type="file" accept="video/*"></div>
+<div class="actions"><button class="primary" id="publishBtn">Terbitkan video</button><button class="secondary" id="clearBtn" type="button">Bersihkan</button></div>
+<div class="hint" id="status">Video disimpan di penyimpanan browser perangkat ini. Belum diunggah ke server publik.</div>
+</section>
+<section>
+<div class="feedhead"><h2 class="section-title" id="feedTitle">Video terbaru</h2><span class="count" id="count">0 video</span></div>
+<div id="feed"><div class="empty">Belum ada video. Jadilah kreator pertama di LUKI PLATFORM.</div></div>
+</section>
+<footer>LUKI PLATFORM · Dibangun bertahap bersama komunitas kreator</footer>
+</main>
+<script>
+'use strict';
+const DB_NAME='luki-platform-v01', STORE='videos';
+let selectedFile=null, db;
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function allVideos(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve((r.result||[]).sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error);});}
+function saveVideo(item){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function removeVideo(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
+function safeText(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('videoFile').addEventListener('change',e=>{selectedFile=e.target.files[0]||null;$('status').textContent=selectedFile?`${selectedFile.name} · ${(selectedFile.size/1024/1024).toFixed(1)} MB dipilih.`:'Belum ada video dipilih.';});
+$('clearBtn').addEventListener('click',()=>{$('videoTitle').value='';$('videoDesc').value='';$('videoFile').value='';selectedFile=null;$('status').textContent='Form dibersihkan.';});
+$('publishBtn').addEventListener('click',async()=>{if(!selectedFile){$('status').textContent='Pilih file video terlebih dahulu.';return;}if(!selectedFile.type.startsWith('video/')){$('status').textContent='File yang dipilih bukan video.';return;}if(selectedFile.size>150*1024*1024){$('status').textContent='Ukuran maksimal versi awal adalah 150 MB.';return;}
+const btn=$('publishBtn');btn.disabled=true;btn.textContent='Menyimpan...';
+try{await saveVideo({id:crypto.randomUUID(),title:$('videoTitle').value.trim()||selectedFile.name,description:$('videoDesc').value.trim(),blob:selectedFile,createdAt:Date.now(),likes:0});$('videoTitle').value='';$('videoDesc').value='';$('videoFile').value='';selectedFile=null;$('status').textContent='Video tersimpan di perangkat ini.';await render();}catch(err){$('status').textContent='Gagal menyimpan. Penyimpanan perangkat mungkin penuh.';console.error(err);}finally{btn.disabled=false;btn.textContent='Terbitkan video';}});
+async function render(){const items=await allVideos();$('count').textContent=`${items.length} video`;const feed=$('feed');feed.replaceChildren();if(!items.length){feed.innerHTML='<div class="empty">Belum ada video. Jadilah kreator pertama di LUKI PLATFORM.</div>';return;}
+for(const item of items){const card=document.createElement('article');card.className='video-card';const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';const url=URL.createObjectURL(item.blob);video.src=url;video.addEventListener('loadeddata',()=>URL.revokeObjectURL(url),{once:true});const meta=document.createElement('div');meta.className='meta';meta.innerHTML=`<h3>${safeText(item.title)}</h3><div class="desc">${safeText(item.description)}</div><div class="card-actions"><button type="button" data-like="${item.id}">♡ ${item.likes||0}</button><button type="button" class="delete" data-delete="${item.id}">Hapus</button></div>`;card.append(video,meta);feed.append(card);}
+feed.querySelectorAll('[data-like]').forEach(btn=>btn.addEventListener('click',async()=>{const items=await allVideos(),item=items.find(x=>x.id===btn.dataset.like);if(item){item.likes=(item.likes||0)+1;await saveVideo(item);render();}}));
+feed.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(confirm('Hapus video ini dari perangkat?')){await removeVideo(btn.dataset.delete);render();}}));
+}
+(async()=>{try{db=await openDB();await render();}catch(e){$('status').textContent='Browser tidak mendukung penyimpanan video lokal.';console.error(e);}})();
+</script>
+</body>
+</html>
