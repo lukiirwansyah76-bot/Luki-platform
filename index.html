@@ -1,82 +1,1442 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#090d18">
-<title>LUKI PLATFORM — Creator Video Hub</title>
+<title>LUKI PLATFORM V1.8</title>
 <style>
-:root{color-scheme:dark;--bg:#090d18;--panel:#111827;--line:#263246;--muted:#9aa8bd;--text:#f4f7fb;--accent:#7c5cff;--cyan:#31d6c5}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#090d18ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.wrap{width:min(100% - 28px,900px);margin:auto}.top{height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{font-size:19px;font-weight:850;letter-spacing:.5px}.brand span{color:var(--cyan)}.tag{font-size:11px;color:var(--muted);border:1px solid var(--line);padding:4px 8px;border-radius:99px}
-main{padding:24px 0 70px}.hero{padding:24px;border:1px solid #34405b;border-radius:22px;background:radial-gradient(circle at 90% 10%,#47368c88,transparent 42%),linear-gradient(135deg,#151d31,#101827);margin-bottom:20px}
-.eyebrow{color:var(--cyan);font-weight:750;font-size:12px;letter-spacing:1.4px;text-transform:uppercase}
-h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:10px 0}.hero p{color:#c0cadd;max-width:570px;margin:0}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-button,.filelabel{border:0;border-radius:12px;padding:11px 15px;font-weight:750;cursor:pointer;font-size:14px}
-.primary{background:linear-gradient(120deg,var(--accent),#5a9bff);color:white}.secondary{background:#202b40;color:#e8eef8;border:1px solid #34415b}
-input,textarea{font:inherit;color:var(--text);background:#0c1321;border:1px solid var(--line);border-radius:11px;padding:11px;width:100%}
-.upload{background:var(--panel);border:1px solid var(--line);padding:18px;border-radius:18px;margin-bottom:24px}
-.upload h2,.section-title{font-size:18px;margin:0 0 12px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:6px}
-.filelabel{display:inline-flex;background:#202b40;border:1px dashed #66738b;color:#e8eef8}
-input[type=file]{display:none}.hint{font-size:12px;color:var(--muted);margin-top:9px}
-.feedhead{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.count{color:var(--muted);font-size:12px}
-#feed{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.video-card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
-.video-card video{display:block;width:100%;aspect-ratio:9/12;object-fit:contain;background:#05070c}
-.meta{padding:12px}.meta h3{font-size:15px;margin:0 0 5px;overflow-wrap:anywhere}.desc{font-size:12px;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
-.card-actions{display:flex;align-items:center;gap:8px;margin-top:11px}.card-actions button{padding:7px 10px;font-size:12px;background:#202b40;color:#e8eef8}.card-actions .delete{margin-left:auto;color:#ff9b9b}
-.empty{grid-column:1/-1;text-align:center;padding:36px 18px;border:1px dashed #3b4962;border-radius:16px;color:var(--muted)}
-footer{text-align:center;color:#77869d;font-size:12px;padding:25px 0}
-@media(max-width:560px){#feed{grid-template-columns:1fr}.video-card video{aspect-ratio:16/11}.hero{padding:20px}.wrap{width:min(100% - 22px,900px)}}
+:root{--bg:#101318;--panel:#191d27;--purple:#7c3aed;--light:#a78bfa;--white:#fff;--muted:#a5a9b5}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--white);font-family:Arial,sans-serif;padding-bottom:75px}
+header{padding:16px;display:flex;justify-content:space-between;align-items:center;background:#151923;border-bottom:1px solid #292d39}
+.logo{font-size:24px;font-weight:bold}.logo span{color:var(--light)}
+.version{font-size:11px;color:var(--light)}
+nav{display:flex;gap:20px;padding:14px 16px;overflow:auto;border-bottom:1px solid #292d39}
+a{color:white;text-decoration:none;white-space:nowrap}
+main{max-width:700px;margin:auto;padding:16px}
+.hero,.panel,.video{background:var(--panel);border-radius:15px;padding:17px;margin-bottom:18px}
+.hero{background:linear-gradient(135deg,#30165b,#171b2a)}
+.tag{color:var(--light);letter-spacing:2px;font-weight:bold}
+h1{font-size:26px;margin:12px 0}
+p{line-height:1.5}
+.muted{color:var(--muted);font-size:13px}
+button{border:0;border-radius:9px;background:var(--purple);color:white;padding:11px 15px;cursor:pointer}
+.secondary{background:#303443}
+input,textarea{width:100%;padding:12px;margin:7px 0;background:#222633;color:white;border:1px solid #383d4e;border-radius:9px}
+.creator-head{display:flex;align-items:center;gap:14px}
+.avatar{width:65px;height:65px;border-radius:50%;background:linear-gradient(135deg,#7c3aed,#a78bfa);display:grid;place-items:center;font-size:25px;font-weight:bold}
+.stats{display:flex;gap:25px;margin-top:15px}
+.stat strong{display:block;font-size:19px}
+.feed{display:flex;flex-direction:column;gap:17px}
+.reel{position:relative;max-width:380px;width:100%;margin:auto;aspect-ratio:9/14;background:linear-gradient(145deg,#35205c,#151923);border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.reel video{width:100%;height:100%;object-fit:cover}
+.reel .placeholder{font-size:50px;color:#ddd}
+.reel-info{margin-top:12px}
+.actions{display:flex;gap:10px;margin-top:10px}
+.liked{background:#b83280}
+#preview{display:none;width:100%;max-height:400px;border-radius:12px;margin-top:12px;background:#000}
+footer{position:fixed;bottom:0;left:0;right:0;background:#171b25;border-top:1px solid #303443;display:flex;justify-content:space-around;padding:14px 5px}
+footer a{font-size:13px}
+
+
+
+
+/* LUKI V2.4 CATEGORY FILTER */
+.creator-filters{
+ display:flex;
+ flex-wrap:wrap;
+ gap:8px;
+ margin:16px 0;
+}
+.creator-filters .category-filter{
+ width:auto;
+ padding:9px 13px;
+ border:1px solid #514477;
+ border-radius:20px;
+ background:#25283a;
+ color:#ddd;
+ font-size:12px;
+}
+.creator-filters .category-filter.active{
+ background:linear-gradient(135deg,#7c3aed,#a78bfa);
+ color:white;
+ border-color:#b39aff;
+}
+
+/* LUKI V2.3 PUBLIC CREATOR PROFILE */
+#publicCreatorProfile{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:12px;
+ text-align:center;
+ padding:24px 18px;
+ margin-top:18px;
+ border:1px solid #66519a;
+ border-radius:20px;
+ background:linear-gradient(145deg,#29233f,#171b29);
+ box-shadow:0 8px 25px rgba(0,0,0,.25);
+}
+#publicProfileAvatar{
+ width:88px;
+ height:88px;
+ border:3px solid #c4a7ff;
+ box-shadow:0 0 24px rgba(124,58,237,.45);
+ font-size:34px;
+}
+#publicCreatorProfile h3{
+ margin:4px 0 0;
+ font-size:22px;
+ letter-spacing:.5px;
+}
+#publicCreatorProfile p{
+ margin:0;
+ line-height:1.6;
+}
+#publicProfileUsername{
+ color:#c4a7ff;
+ font-weight:600;
+}
+#publicProfileStats{
+ padding:9px 14px;
+ border-radius:10px;
+ background:#303044;
+}
+#publicProfileFollowButton,
+#publicCreatorProfile .secondary{
+ width:100%;
+ max-width:260px;
+}
+
+/* LUKI V2.2 CREATOR COMMUNITY */
+#creatorCommunity .creator-card{
+ display:flex;
+ flex-direction:column;
+ gap:9px;
+ padding:16px;
+ border:1px solid #39334f;
+ background:linear-gradient(145deg,#25283a,#191d2b);
+ border-radius:15px;
+ box-shadow:0 5px 18px rgba(0,0,0,.18);
+}
+#creatorCommunity .community-avatar{
+ width:58px;
+ height:58px;
+ border-radius:50%;
+ display:grid;
+ place-items:center;
+ font-size:23px;
+ font-weight:bold;
+ color:white;
+ background:linear-gradient(135deg,#7c3aed,#c084fc);
+ border:2px solid #b39aff;
+ box-shadow:0 0 16px rgba(124,58,237,.35);
+}
+#creatorCommunity .creator-card button{
+ width:100%;
+}
+#creatorCommunity .creator-card .secondary{
+ background:#303443;
+}
+#publicCreatorProfile{
+ border:1px solid #514477;
+ border-radius:16px;
+ background:linear-gradient(145deg,#25283a,#171b29);
+ padding:18px;
+}
+#publicProfileAvatar{
+ width:76px;
+ height:76px;
+ margin:0 auto 12px;
+ border:3px solid #b39aff;
+ box-shadow:0 0 20px rgba(124,58,237,.4);
+ font-size:30px;
+}
+#publicCreatorProfile h3,
+#publicCreatorProfile p{
+ text-align:center;
+}
+
+/* LUKI V1.7 CREATOR PROFILE */
+#creator {
+ border:1px solid #34304d;
+ background:linear-gradient(145deg,#202438,#171b29);
+}
+#creator .creator-head {
+ padding:12px;
+ background:#25283a;
+ border:1px solid #37334f;
+ border-radius:14px;
+}
+#creator .avatar {
+ flex:0 0 65px;
+ border:2px solid #b39aff;
+ box-shadow:0 0 18px rgba(124,58,237,.3);
+}
+#creator .stats {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+}
+#creator .stat {
+ text-align:center;
+ background:#222638;
+ border:1px solid #35394c;
+ border-radius:12px;
+ padding:12px 4px;
+}
+#creator .stat strong {
+ font-size:21px;
+ color:#c4b5fd;
+}
+#creator .stat span {
+ font-size:11px;
+}
+#creator #followButton {
+ min-width:120px;
+}
+#creator button[onclick="editProfile()"] {
+ background:#303443;
+ margin-left:5px;
+}
+
+
+/* LUKI V1.8 CREATOR DASHBOARD PRO */
+#creatorDashboard {
+ background:linear-gradient(145deg,#202438,#171b29);
+ border:1px solid #393451;
+ box-shadow:0 8px 24px rgba(0,0,0,.18);
+}
+#creatorDashboard h2 {
+ color:#c4b5fd;
+ margin-bottom:6px;
+}
+#creatorDashboard > .muted {
+ letter-spacing:.5px;
+}
+#creatorDashboard .stats {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:10px;
+ margin-top:18px;
+}
+#creatorDashboard .stat {
+ min-width:0;
+ text-align:center;
+ padding:14px 5px;
+ border-radius:13px;
+ background:linear-gradient(145deg,#292d43,#202437);
+ border:1px solid #41405a;
+}
+#creatorDashboard .stat strong {
+ display:block;
+ color:#c4b5fd;
+ font-size:25px;
+ margin-bottom:5px;
+}
+#creatorDashboard .stat span {
+ font-size:11px;
+}
+#creatorDashboard #dashActivity {
+ margin-top:16px;
+ padding:12px;
+ border-radius:10px;
+ background:#222638;
+ border:1px solid #35394c;
+ line-height:1.6;
+}
+@media(max-width:360px) {
+ #creatorDashboard .stats {gap:6px}
+ #creatorDashboard .stat {padding:11px 3px}
+ #creatorDashboard .stat strong {font-size:21px}
+}
+
+
+#publicCreatorProfile[hidden]{display:none !important;}
+
+#creatorDirectory .creator-card[hidden]{display:none !important;}
 </style>
+
+<!-- LUKI_SUPABASE_BOOTSTRAP -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase/config.js"></script>
 </head>
 <body>
-<header><div class="wrap top"><div class="brand">LUKI <span>PLATFORM</span></div><div class="tag">EARLY BUILD · V0.1</div></div></header>
-<main class="wrap">
-<section class="hero">
-<div class="eyebrow">A home for creators</div>
-<h1>Share your moment.<br>Build your audience.</h1>
-<p>LUKI PLATFORM adalah fondasi awal ruang berbagi video untuk kreator. Mulai dari unggah video, tampilkan di feed, dan kelola konten langsung dari perangkatmu.</p>
-<div class="actions"><button class="primary" onclick="document.getElementById('videoFile').click()">＋ Unggah video</button><button class="secondary" onclick="document.getElementById('feedTitle').scrollIntoView({behavior:'smooth'})">Lihat feed</button></div>
+<header>
+ <div class="logo">LUKI<span>.</span></div>
+ <div class="version">DIGITAL VISION · V1.8</div>
+</header>
+<nav>
+ <a href="#home">Beranda</a>
+ <a href="#feed">Video</a>
+ <a href="#upload">Upload</a>
+ <a href="#creator">Profil</a>
+</nav>
+<main>
+<section class="hero" id="home">
+ <div class="tag">CREATE. SHARE. GROW.</div>
+ <h1>Welcome to LUKI PLATFORM</h1>
+ <p>Tempat kreator berbagi karya, membangun komunitas, dan tumbuh bersama dalam dunia digital.</p>
+ <button onclick="document.getElementById('feed').scrollIntoView()">Explore Video</button>
 </section>
-<section class="upload" id="uploadBox">
-<h2>Publikasikan video</h2>
-<div class="field"><label for="videoTitle">Judul video</label><input id="videoTitle" maxlength="90" placeholder="Tulis judul video..."></div>
-<div class="field"><label for="videoDesc">Deskripsi</label><textarea id="videoDesc" rows="2" maxlength="500" placeholder="Ceritakan tentang video ini..."></textarea></div>
-<div class="field"><label>Pilih file video</label><label class="filelabel" for="videoFile">Pilih video dari perangkat</label><input id="videoFile" type="file" accept="video/*"></div>
-<div class="actions"><button class="primary" id="publishBtn">Terbitkan video</button><button class="secondary" id="clearBtn" type="button">Bersihkan</button></div>
-<div class="hint" id="status">Video disimpan di penyimpanan browser perangkat ini. Belum diunggah ke server publik.</div>
+
+
+<!-- LUKI_AUTH_PANEL_V1 -->
+<section id="lukiAuth" class="panel">
+ <h2>🔐 Akun LUKI</h2>
+ <p class="muted">Masuk atau buat akun untuk menggunakan identitas LUKI.</p>
+ <div id="lukiAuthStatus" class="muted">Memeriksa koneksi...</div>
+ <input id="lukiAuthName" type="text" placeholder="Nama kreator (untuk daftar)">
+ <input id="lukiAuthBirthDate" type="date" autocomplete="bday" title="Tanggal lahir">
+ <input id="lukiAuthEmail" type="email" placeholder="Email" autocomplete="email">
+ <input id="lukiAuthPassword" type="password" placeholder="Password minimal 6 karakter" autocomplete="current-password">
+ <div class="actions">
+  <button type="button" id="lukiSignupBtn">Daftar</button>
+  <button type="button" id="lukiLoginBtn" class="secondary">Login</button>
+  <button type="button" id="lukiLogoutBtn" class="secondary" hidden>Logout</button>
+ </div>
 </section>
-<section>
-<div class="feedhead"><h2 class="section-title" id="feedTitle">Video terbaru</h2><span class="count" id="count">0 video</span></div>
-<div id="feed"><div class="empty">Belum ada video. Jadilah kreator pertama di LUKI PLATFORM.</div></div>
+
+<section id="creator" class="panel">
+ <h2>Creator Profile</h2>
+ <div class="creator-head">
+  <div class="avatar">L</div>
+  <div>
+   <strong id="profileName">LUKI CREATOR</strong>
+   <div class="muted">@lukidigitalvision</div>
+   <div class="muted" id="profileBio">Digital Creator</div>
+  </div>
+ </div>
+ <div class="stats">
+  <div class="stat"><strong id="posts">0</strong><span class="muted">Posts</span></div>
+  <div class="stat"><strong id="followerCount">0</strong><span class="muted">Followers</span></div>
+  <div class="stat"><strong id="followingCount">0</strong><span class="muted">Following</span></div>
+ </div>
+ <p class="muted">Building The Digital Future.</p>
+ <button id="followButton" onclick="toggleFollow()">＋ Follow</button>
+ <button onclick="editProfile()">Edit Profile</button>
 </section>
-<footer>LUKI PLATFORM · Dibangun bertahap bersama komunitas kreator</footer>
+
+
+<section id="creatorCommunity" class="panel">
+ <h2>Creator Community</h2>
+ <p class="muted">Discover creators. Connect. Grow together.</p>
+ <div id="creatorCategoryFilters" class="creator-filters">
+  <button class="category-filter active" onclick="filterCreators('all',this)">All Creators</button>
+  <button class="category-filter" onclick="filterCreators('Web3 Creator',this)">Web3 Creator</button>
+  <button class="category-filter" onclick="filterCreators('AI Creator',this)">AI Creator</button>
+  <button class="category-filter" onclick="filterCreators('Digital Creator',this)">Digital Creator</button>
+ </div>
+ <input id="creatorSearch" type="search" placeholder="Cari kreator atau username..." oninput="searchCreators(this.value)">
+ <div id="addCreatorForm" class="panel">
+  <h3>＋ Tambah Kreator</h3>
+  <input id="newCreatorName" type="text" placeholder="Nama kreator">
+  <input id="newCreatorUsername" type="text" placeholder="@username">
+  <select id="newCreatorCategory">
+   <option value="Web3 Creator">Web3 Creator</option>
+   <option value="AI Creator">AI Creator</option>
+   <option value="Digital Creator">Digital Creator</option>
+  </select>
+  <textarea id="newCreatorBio" placeholder="Ceritakan tentang kreator..."></textarea>
+  <button onclick="addNewCreator()">Simpan Kreator</button>
+  <p class="muted" id="addCreatorStatus"></p>
+ </div>
+ <div id="creatorDirectory">
+  <article class="video creator-card">
+   <div class="community-avatar">W</div>
+   <strong>WEB3 EXPLORER</strong>
+   <p class="muted">@web3explorer · Web3 Creator</p>
+   <button class="secondary" onclick="openCreatorProfile('web3explorer')">Lihat Profil</button>
+   <button onclick="toggleCommunityFollow('web3explorer',this)">＋ Follow</button>
+  </article>
+  <article class="video creator-card">
+   <div class="community-avatar">D</div>
+   <strong>DIGITAL BUILDER</strong>
+   <p class="muted">@digitalbuilder · Digital Creator</p>
+   <button class="secondary" onclick="openCreatorProfile('digitalbuilder')">Lihat Profil</button>
+   <button onclick="toggleCommunityFollow('digitalbuilder',this)">＋ Follow</button>
+  </article>
+ </div>
+ <div id="publicCreatorProfile" class="panel" hidden>
+  <div id="publicProfileAvatar" class="avatar">C</div>
+  <h3 id="publicProfileName"></h3>
+  <p class="muted" id="publicProfileUsername"></p>
+  <p id="publicProfileBio"></p>
+  <p class="muted" id="publicProfileStats"></p>
+  <button id="editCreatorButton" class="secondary" onclick="editCustomCreatorProfile()" hidden>✏️ Edit Profile</button>
+  <button id="deleteCreatorButton" class="secondary" onclick="deleteCustomCreator()" hidden>🗑️ Hapus Kreator</button>
+  <button id="publicProfileFollowButton" onclick="togglePublicProfileFollow()">＋ Follow</button>
+  <button class="secondary" onclick="closeCreatorProfile()">Tutup Profil</button>
+ </div>
+ <p class="muted" id="communityStatus">Connect with the community.</p>
+</section>
+
+
+<!-- LUKI_V28_ACTIVITY_CENTER -->
+<section id="lukiActivityCenter" class="panel">
+ <h2>🔔 Activity Center</h2>
+ <p class="muted">Riwayat aktivitas LUKI PLATFORM</p>
+ <p id="lukiActivityCount">0 aktivitas belum dibaca</p>
+ <div style="display:flex;gap:8px;flex-wrap:wrap">
+  <button onclick="markLukiActivitiesRead()">Tandai Dibaca</button>
+  <button class="secondary" onclick="clearLukiActivities()">Hapus Riwayat</button>
+ </div>
+ <div id="lukiActivityList" style="margin-top:14px"></div>
+</section>
+
+<section id="creatorDashboard" class="panel">
+ <h2>Creator Dashboard</h2>
+ <p class="muted">Your Creator Activity</p>
+ <div class="stats">
+  <div class="stat"><strong id="dashPosts">2</strong><span class="muted">Total Posts</span></div>
+  <div class="stat"><strong id="dashLikes">0</strong><span class="muted">Total Likes</span></div>
+  <div class="stat"><strong id="dashComments">0</strong><span class="muted">Total Comments</span></div>
+  <div class="stat"><strong id="dashFollowers">0</strong><span class="muted">Followers</span></div>
+  <div class="stat"><strong id="dashFollowing">0</strong><span class="muted">Following</span></div>
+  <div class="stat"><strong id="dashUploads">0</strong><span class="muted">Total Uploads</span></div>
+ </div>
+ <p class="muted" id="dashActivity">Welcome to your Creator Dashboard.</p>
+</section>
+
+<section id="feed">
+ <h2>Short Video Feed</h2>
+ <div class="feed" id="videoFeed">
+  <article class="video">
+   <div class="reel"><div class="placeholder">▶</div></div>
+   <div class="reel-info">
+    <strong>Welcome to LUKI Creator</strong>
+    <p class="muted">Technology · LUKI Community</p>
+    <div class="actions">
+     <button onclick="likeVideo(this)">♡ Like</button>
+     <button class="secondary" onclick="commentVideo()">Comment</button>
+    </div>
+   </div>
+  </article>
+  <article class="video">
+   <div class="reel"><div class="placeholder">◈</div></div>
+   <div class="reel-info">
+    <strong>Discover Web3 Vision</strong>
+    <p class="muted">Web3 · Digital Future</p>
+    <div class="actions">
+     <button onclick="likeVideo(this)">♡ Like</button>
+     <button class="secondary" onclick="commentVideo()">Comment</button>
+    </div>
+   </div>
+  </article>
+ </div>
+</section>
+
+<section id="upload" class="panel">
+ <h2>Creator Upload</h2>
+ <p class="muted">Pilih video untuk melihat pratinjau sebelum dipublikasikan.</p>
+ <input type="text" id="videoTitle" placeholder="Judul video">
+ <input type="file" id="videoFile" accept="video/*">
+ <video id="preview" controls></video>
+ <p id="uploadStatus" class="muted">Belum ada video dipilih.</p>
+ <button onclick="publishVideo()">Tambah ke Feed Demo</button>
+</section>
 </main>
+<footer>
+ <a href="#home">⌂ Home</a>
+ <a href="#feed">▶ Video</a>
+ <a href="#upload">＋ Upload</a>
+ <a href="#creator">♙ Profil</a>
+</footer>
 <script>
-'use strict';
-const DB_NAME='luki-platform-v01', STORE='videos';
-let selectedFile=null, db;
-const $=id=>document.getElementById(id);
-function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
-function allVideos(){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readonly'),r=tx.objectStore(STORE).getAll();r.onsuccess=()=>resolve((r.result||[]).sort((a,b)=>b.createdAt-a.createdAt));r.onerror=()=>reject(r.error);});}
-function saveVideo(item){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(item);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
-function removeVideo(id){return new Promise((resolve,reject)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});}
-function safeText(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('videoFile').addEventListener('change',e=>{selectedFile=e.target.files[0]||null;$('status').textContent=selectedFile?`${selectedFile.name} · ${(selectedFile.size/1024/1024).toFixed(1)} MB dipilih.`:'Belum ada video dipilih.';});
-$('clearBtn').addEventListener('click',()=>{$('videoTitle').value='';$('videoDesc').value='';$('videoFile').value='';selectedFile=null;$('status').textContent='Form dibersihkan.';});
-$('publishBtn').addEventListener('click',async()=>{if(!selectedFile){$('status').textContent='Pilih file video terlebih dahulu.';return;}if(!selectedFile.type.startsWith('video/')){$('status').textContent='File yang dipilih bukan video.';return;}if(selectedFile.size>150*1024*1024){$('status').textContent='Ukuran maksimal versi awal adalah 150 MB.';return;}
-const btn=$('publishBtn');btn.disabled=true;btn.textContent='Menyimpan...';
-try{await saveVideo({id:crypto.randomUUID(),title:$('videoTitle').value.trim()||selectedFile.name,description:$('videoDesc').value.trim(),blob:selectedFile,createdAt:Date.now(),likes:0});$('videoTitle').value='';$('videoDesc').value='';$('videoFile').value='';selectedFile=null;$('status').textContent='Video tersimpan di perangkat ini.';await render();}catch(err){$('status').textContent='Gagal menyimpan. Penyimpanan perangkat mungkin penuh.';console.error(err);}finally{btn.disabled=false;btn.textContent='Terbitkan video';}});
-async function render(){const items=await allVideos();$('count').textContent=`${items.length} video`;const feed=$('feed');feed.replaceChildren();if(!items.length){feed.innerHTML='<div class="empty">Belum ada video. Jadilah kreator pertama di LUKI PLATFORM.</div>';return;}
-for(const item of items){const card=document.createElement('article');card.className='video-card';const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';const url=URL.createObjectURL(item.blob);video.src=url;video.addEventListener('loadeddata',()=>URL.revokeObjectURL(url),{once:true});const meta=document.createElement('div');meta.className='meta';meta.innerHTML=`<h3>${safeText(item.title)}</h3><div class="desc">${safeText(item.description)}</div><div class="card-actions"><button type="button" data-like="${item.id}">♡ ${item.likes||0}</button><button type="button" class="delete" data-delete="${item.id}">Hapus</button></div>`;card.append(video,meta);feed.append(card);}
-feed.querySelectorAll('[data-like]').forEach(btn=>btn.addEventListener('click',async()=>{const items=await allVideos(),item=items.find(x=>x.id===btn.dataset.like);if(item){item.likes=(item.likes||0)+1;await saveVideo(item);render();}}));
-feed.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(confirm('Hapus video ini dari perangkat?')){await removeVideo(btn.dataset.delete);render();}}));
+let selectedURL='';
+const fileInput=document.getElementById('videoFile');
+fileInput.addEventListener('change',function(){
+ const file=this.files[0];
+ const preview=document.getElementById('preview');
+ if(!file)return;
+ if(selectedURL)URL.revokeObjectURL(selectedURL);
+ selectedURL=URL.createObjectURL(file);
+ preview.src=selectedURL;
+ preview.style.display='block';
+ document.getElementById('uploadStatus').textContent='Video siap dipratinjau: '+file.name;
+});
+function updateDashboard(){
+ const likes=Number(localStorage.getItem('luki_likes')||0);
+ const uploaded=Number(localStorage.getItem('luki_uploaded')||0);
+ const posts=2+uploaded;
+ const followers=localStorage.getItem('luki_following')==='true'?1:0;
+ const following=localStorage.getItem('luki_following')==='true'?1:0;
+
+ const profilePosts=document.getElementById('posts');
+ if(profilePosts) profilePosts.textContent=posts;
+
+ document.getElementById('dashPosts').textContent=posts;
+ document.getElementById('dashLikes').textContent=likes;
+ const videoCards=document.querySelectorAll('#videoFeed article.video');
+ const comments=Array.from(videoCards).reduce((total,card)=>{
+  return total+getVideoState(card).comments.length;
+ },0);
+ const dashComments=document.getElementById('dashComments');
+ if(dashComments) dashComments.textContent=comments;
+ document.getElementById('dashFollowers').textContent=followers;
+ const dashFollowing=document.getElementById('dashFollowing');
+ if(dashFollowing) dashFollowing.textContent=following;
+ const dashUploads=document.getElementById('dashUploads');
+ if(dashUploads) dashUploads.textContent=uploaded;
+ document.getElementById('dashActivity').textContent=
+ 'Uploaded videos: '+uploaded+' · Total likes: '+likes+' · Total comments: '+comments;
 }
-(async()=>{try{db=await openDB();await render();}catch(e){$('status').textContent='Browser tidak mendukung penyimpanan video lokal.';console.error(e);}})();
+
+
+// LUKI_VIDEO_DB_V1
+function openLukiVideoDB(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('LUKI_PLATFORM_DB',1);
+  request.onupgradeneeded=()=>{
+   const db=request.result;
+   if(!db.objectStoreNames.contains('videos')){
+    db.createObjectStore('videos',{keyPath:'id'});
+   }
+  };
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+
+async function saveVideoRecord(record){
+ const db=await openLukiVideoDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('videos','readwrite');
+  tx.objectStore('videos').put(record);
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{db.close();reject(tx.error);};
+  tx.onabort=()=>{db.close();reject(tx.error);};
+ });
+}
+
+async function getVideoRecords(){
+ const db=await openLukiVideoDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('videos','readonly');
+  const request=tx.objectStore('videos').getAll();
+  let records=[];
+  request.onsuccess=()=>{records=request.result||[];};
+  tx.oncomplete=()=>{db.close();resolve(records);};
+  tx.onerror=()=>{db.close();reject(tx.error);};
+ });
+}
+
+async function deleteVideoRecord(id){
+ const db=await openLukiVideoDB();
+ return new Promise((resolve,reject)=>{
+  const tx=db.transaction('videos','readwrite');
+  tx.objectStore('videos').delete(id);
+  tx.oncomplete=()=>{db.close();resolve();};
+  tx.onerror=()=>{db.close();reject(tx.error);};
+  tx.onabort=()=>{db.close();reject(tx.error);};
+ });
+}
+
+function createStoredVideoCard(record){
+ const card=document.createElement('article');
+ card.className='video';
+ card.dataset.videoId=record.id;
+
+ const deleteButton=document.createElement('button');
+ deleteButton.textContent='🗑 Hapus Video';
+ if(record.user_id && record.user_id!==window.lukiCurrentUserId) deleteButton.hidden=true;
+ deleteButton.style.margin='8px';
+ deleteButton.onclick=function(){deleteUploadedVideo(this);};
+ card.appendChild(deleteButton);
+
+ const reel=document.createElement('div');
+ reel.className='reel';
+
+ const video=document.createElement('video');
+ video.src=record.videoUrl || (record.blob ? URL.createObjectURL(record.blob) : '');
+ if(record.storagePath) card.dataset.storagePath=record.storagePath;
+ video.controls=true;
+ reel.appendChild(video);
+
+ const info=document.createElement('div');
+ info.className='reel-info';
+
+ const heading=document.createElement('strong');
+ heading.textContent=record.title||record.fileName||'Video Creator';
+
+ const meta=document.createElement('p');
+ meta.className='muted';
+ meta.textContent='Creator Upload · LUKI PLATFORM';
+
+ const actions=document.createElement('div');
+ actions.className='actions';
+
+ const like=document.createElement('button');
+ like.textContent='♡ Like';
+ like.onclick=()=>likeVideo(like);
+
+ const comment=document.createElement('button');
+ comment.className='secondary comment-action';
+ comment.textContent='Comment';
+ comment.onclick=()=>commentVideo(comment);
+
+ actions.append(like,comment);
+ info.append(heading,meta,actions);
+ card.append(reel,info);
+
+ renderVideoComments(card);
+ return card;
+}
+
+async function restoreUploadedVideos(){
+ try{
+  const records=await getVideoRecords();
+    const status=document.getElementById('uploadStatus');
+    if(status) status.textContent='Pemeriksaan database: '+records.length+' video ditemukan.';
+  records.sort((a,b)=>b.createdAt-a.createdAt);
+
+  const feed=document.getElementById('videoFeed');
+  if(!feed) throw new Error('Video feed tidak ditemukan');
+
+  records.forEach(record=>{
+   const exists=Array.from(feed.querySelectorAll('article.video'))
+    .some(card=>card.dataset.videoId===String(record.id));
+
+   if(exists)return;
+
+   const card=createStoredVideoCard(record);
+   feed.prepend(card);
+  });
+
+  localStorage.setItem('luki_uploaded',String(records.length));
+  const posts=document.getElementById('posts');
+  if(posts) posts.textContent=String(2+records.length);
+  updateDashboard();
+ }catch(error){
+  console.error('LUKI restore error:',error);
+  const status=document.getElementById('uploadStatus');
+  if(status) status.textContent='Gagal memulihkan video. Periksa dukungan penyimpanan browser.';
+ }
+}
+// END LUKI_VIDEO_DB_V1
+
+
+async function loadLukiPublicVideos(){
+ const client=window.lukiSupabase;
+ const feed=document.getElementById('videoFeed');
+ if(!client || !feed) return;
+ try{
+  const auth=await client.auth.getUser();
+  if(auth.error || !auth.data.user) return;
+  window.lukiCurrentUserId=auth.data.user.id;
+
+  const result=await client.from('luki_videos')
+   .select('id,user_id,title,caption,storage_path,visibility,created_at')
+   .eq('visibility','public')
+   .order('created_at',{ascending:false});
+  if(result.error) throw result.error;
+
+  for(const item of (result.data||[]).reverse()){
+   const exists=Array.from(feed.querySelectorAll('article.video'))
+    .some(card=>card.dataset.videoId===String(item.id));
+   if(exists) continue;
+
+   const signed=await client.storage.from('luki-videos')
+    .createSignedUrl(item.storage_path,3600);
+   if(signed.error){
+    console.warn('Signed URL gagal:',signed.error.message);
+    continue;
+   }
+   const record={
+    id:item.id,user_id:item.user_id,title:item.title,
+    fileName:item.title,storagePath:item.storage_path,
+    videoUrl:signed.data.signedUrl,
+    createdAt:Date.parse(item.created_at)||Date.now()
+   };
+   const card=createStoredVideoCard(record);
+   feed.prepend(card);
+  }
+ }catch(error){
+  console.error('LUKI public feed:',error);
+ }
+}
+
+function getVideoState(card){
+ const id=card.dataset.videoId;
+ const key='luki_video_'+id;
+ try{
+  return JSON.parse(localStorage.getItem(key))||{
+   liked:false,comments:[]
+  };
+ }catch(e){
+  return {liked:false,comments:[]};
+ }
+}
+
+function saveVideoState(card,state){
+ localStorage.setItem(
+  'luki_video_'+card.dataset.videoId,
+  JSON.stringify(state)
+ );
+}
+
+function renderVideoComments(card){
+ const info=card.querySelector('.reel-info');
+ if(!info)return;
+
+ let box=info.querySelector('.video-comments');
+ if(!box){
+  box=document.createElement('div');
+  box.className='video-comments';
+  info.appendChild(box);
+ }
+
+ const comments=getVideoState(card).comments;
+ box.textContent='';
+
+ const heading=document.createElement('strong');
+ heading.textContent='Comments ('+comments.length+')';
+ box.appendChild(heading);
+
+ comments.forEach(item=>{
+  const p=document.createElement('p');
+  p.textContent=item.text;
+  p.className='muted';
+  box.appendChild(p);
+ });
+}
+
+function initVideoInteractions(){
+ document.querySelectorAll('#videoFeed article.video')
+ .forEach((card,index)=>{
+  if(!card.dataset.videoId)
+   card.dataset.videoId='feed-'+index;
+
+  const state=getVideoState(card);
+  const buttons=card.querySelector('.actions');
+
+  if(!buttons)return;
+
+  const like=buttons.querySelector('button');
+  if(like){
+   like.classList.toggle('liked',state.liked);
+   like.textContent=state.liked?'♥ Liked':'♡ Like';
+  }
+
+  let comment=buttons.querySelector('.comment-action');
+  if(!comment){
+   comment=document.createElement('button');
+   comment.className='secondary comment-action';
+   comment.textContent='Comment';
+   buttons.appendChild(comment);
+  }
+  comment.onclick=()=>commentVideo(comment);
+
+  renderVideoComments(card);
+ });
+}
+
+function likeVideo(button){
+ const card=button.closest('article.video');
+ if(!card)return;
+
+ const state=getVideoState(card);
+ state.liked=!state.liked;
+ saveVideoState(card,state);
+
+ let likes=Number(localStorage.getItem('luki_likes')||0);
+ likes=Math.max(0,likes+(state.liked?1:-1));
+
+ localStorage.setItem('luki_likes',String(likes));
+
+ button.classList.toggle('liked',state.liked);
+ button.textContent=state.liked?'♥ Liked':'♡ Like';
+
+ updateDashboard();
+}
+
+function commentVideo(button){
+ const card=button.closest('article.video');
+ if(!card)return;
+
+ const value=prompt('Tulis komentar:');
+ if(!value||!value.trim())return;
+
+ const state=getVideoState(card);
+ state.comments.push({
+  text:value.trim(),
+  date:new Date().toLocaleString()
+ });
+
+ saveVideoState(card,state);
+ renderVideoComments(card);
+ updateDashboard();
+}
+
+
+
+async function publishVideo(){
+ const file=fileInput.files[0];
+ const status=document.getElementById('uploadStatus');
+ if(!file){alert('Pilih video terlebih dahulu.');return;}
+ if(!['video/mp4','video/webm','video/quicktime'].includes(file.type)){
+  status.textContent='Format video tidak didukung.';
+  return;
+ }
+ const client=window.lukiSupabase;
+ if(!client){status.textContent='Supabase belum terhubung.';return;}
+ status.textContent='Memeriksa akun...';
+ let uploadedPath=null;
+ let savedRow=null;
+ try{
+  const auth=await client.auth.getUser();
+  if(auth.error) throw auth.error;
+  const user=auth.data.user;
+  if(!user) throw new Error('Silakan login terlebih dahulu.');
+  const title=document.getElementById('videoTitle').value.trim()||file.name;
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  uploadedPath=user.id+'/'+crypto.randomUUID()+'-'+safeName;
+
+  status.textContent='Mengunggah video ke cloud...';
+  const upload=await client.storage.from('luki-videos').upload(
+   uploadedPath,file,{contentType:file.type,upsert:false}
+  );
+  if(upload.error) throw upload.error;
+
+  status.textContent='Menyimpan data video...';
+  const inserted=await client.from('luki_videos').insert({
+   user_id:user.id,
+   title:title,
+   caption:'',
+   storage_path:uploadedPath,
+   visibility:'public'
+  }).select('id,title,storage_path,created_at').single();
+  if(inserted.error) throw inserted.error;
+  savedRow=inserted.data;
+
+  const signed=await client.storage.from('luki-videos').createSignedUrl(uploadedPath,3600);
+  if(signed.error) throw signed.error;
+
+  const record={
+   id:savedRow.id,title:savedRow.title,fileName:file.name,
+   blob:file,videoUrl:signed.data.signedUrl,
+   storagePath:uploadedPath,createdAt:Date.now()
+  };
+  try{await saveVideoRecord(record);}catch(localError){
+   console.warn('Local backup unavailable:',localError);
+  }
+
+  const card=createStoredVideoCard(record);
+  document.getElementById('videoFeed').prepend(card);
+  const posts=document.getElementById('posts');
+  if(posts) posts.textContent=String(Number(posts.textContent||0)+1);
+  localStorage.setItem('luki_uploaded',String(Number(localStorage.getItem('luki_uploaded')||0)+1));
+  updateDashboard();
+  status.textContent='Video berhasil diunggah ke Supabase Cloud.';
+  document.getElementById('videoTitle').value='';
+  document.getElementById('videoFile').value='';
+  document.getElementById('preview').style.display='none';
+  if(selectedURL) URL.revokeObjectURL(selectedURL);
+  selectedURL='';
+ }catch(error){
+  console.error('LUKI cloud upload:',error);
+  if(uploadedPath && !savedRow){
+   await client.storage.from('luki-videos').remove([uploadedPath]);
+  }
+  status.textContent='Upload gagal: '+(error.message||'Periksa login dan kebijakan akses Supabase.');
+ }
+}
+
+
+async function deleteUploadedVideo(button){
+ if(!confirm('Yakin ingin menghapus video ini?')) return;
+ const card=button.closest('article.video');
+ if(!card) return;
+ const id=card.dataset.videoId;
+ const path=card.dataset.storagePath;
+ const video=card.querySelector('video');
+ try{
+  if(path){
+   const client=window.lukiSupabase;
+   const auth=await client.auth.getUser();
+   if(auth.error) throw auth.error;
+   if(!auth.data.user) throw new Error('Silakan login kembali.');
+   const removed=await client.storage.from('luki-videos').remove([path]);
+   if(removed.error) throw removed.error;
+   const deleted=await client.from('luki_videos').delete()
+    .eq('id',id).eq('user_id',auth.data.user.id);
+   if(deleted.error) throw deleted.error;
+   await deleteVideoRecord(id).catch(()=>{});
+  }else if(id && id.startsWith('upload-')){
+   await deleteVideoRecord(id);
+  }
+  if(video && video.src.startsWith('blob:')) URL.revokeObjectURL(video.src);
+  card.remove();
+  const total=Math.max(0,Number(localStorage.getItem('luki_uploaded')||0)-1);
+  localStorage.setItem('luki_uploaded',String(total));
+  const posts=document.getElementById('posts');
+  if(posts) posts.textContent=String(2+total);
+  updateDashboard();
+  document.getElementById('uploadStatus').textContent='Video berhasil dihapus.';
+ }catch(error){
+  console.error('LUKI delete error:',error);
+  alert('Gagal menghapus video: '+(error.message||'Periksa koneksi dan kebijakan Supabase.'));
+ }
+}
+
+function toggleFollow(){
+  const following=localStorage.getItem('luki_following')==='true';
+  localStorage.setItem('luki_following',String(!following));
+  loadProfile();
+  updateDashboard();
+}
+function openCreatorProfile(id){
+ const creators={
+  web3explorer:{
+   name:'WEB3 EXPLORER',
+   username:'@web3explorer',
+   bio:'Web3 Creator · Exploring the decentralized future.'
+  },
+  digitalbuilder:{
+   name:'DIGITAL BUILDER',
+   username:'@digitalbuilder',
+   bio:'Digital Creator · Building the digital future.'
+  }
+ };
+
+ let creator=creators[id];
+ let isCustom=false;
+
+ if(!creator){
+  const customCreators=JSON.parse(localStorage.getItem('luki_custom_creators')||'[]');
+  const custom=customCreators.find(c=>c.id===id);
+  if(custom){
+   creator={
+    name:custom.name,
+    username:'@'+custom.username,
+    bio:custom.bio
+   };
+   isCustom=true;
+  }
+ }
+
+ if(!creator)return;
+
+ const panel=document.getElementById('publicCreatorProfile');
+ panel.dataset.creatorId=id;
+ document.getElementById('publicProfileAvatar').textContent=creator.name.charAt(0).toUpperCase();
+ document.getElementById('publicProfileName').textContent=creator.name;
+ document.getElementById('publicProfileUsername').textContent=creator.username;
+ document.getElementById('publicProfileBio').textContent=creator.bio;
+ document.getElementById('publicProfileStats').textContent=isCustom?'Community Creator · Member profile':'Community Creator · Demo profile';
+ document.getElementById('editCreatorButton').hidden=!isCustom;
+ document.getElementById('deleteCreatorButton').hidden=!isCustom;
+
+ const following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
+ document.getElementById('publicProfileFollowButton').textContent=following.includes(id)?'✓ Following':'＋ Follow';
+ panel.hidden=false;
+ panel.scrollIntoView({behavior:'smooth'});
+}
+
+function togglePublicProfileFollow(){
+ const panel=document.getElementById('publicCreatorProfile');
+ const id=panel.dataset.creatorId;
+ if(!id)return;
+ let following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
+ if(following.includes(id)){
+  following=following.filter(item=>item!==id);
+ }else{
+  following.push(id);
+ }
+ localStorage.setItem('luki_community_following',JSON.stringify(following));
+ restoreCommunityFollows();
+}
+
+function closeCreatorProfile(){
+ document.getElementById('publicCreatorProfile').hidden=true;
+}
+
+
+function editCustomCreatorProfile(){
+ const panel=document.getElementById('publicCreatorProfile');
+ const id=panel.dataset.creatorId;
+ const creators=JSON.parse(localStorage.getItem('luki_custom_creators')||'[]');
+ const creator=creators.find(c=>c.id===id);
+ if(!creator)return;
+
+ const name=prompt('Nama kreator:',creator.name);
+ if(name===null)return;
+
+ const username=prompt('Username (tanpa @):',creator.username);
+ if(username===null)return;
+
+ const category=prompt('Kategori: Web3 Creator, AI Creator, atau Digital Creator',creator.category);
+ if(category===null)return;
+
+ const bio=prompt('Bio kreator:',creator.bio);
+ if(bio===null)return;
+
+ const cleanName=name.trim();
+ const cleanUsername=username.trim().replace(/^@/,'');
+ const cleanBio=bio.trim();
+ const allowedCategories=['Web3 Creator','AI Creator','Digital Creator'];
+
+ if(!cleanName||!cleanUsername||!cleanBio){
+  alert('Semua kolom harus diisi.');
+  return;
+ }
+
+ if(cleanUsername!==creator.username && !/^[a-zA-Z0-9_]{3,20}$/.test(cleanUsername)){
+  alert('Username baru harus 3-20 karakter: huruf, angka, atau underscore.');
+  return;
+ }
+
+ if(!allowedCategories.includes(category.trim())){
+  alert('Kategori tidak valid. Pilih Web3 Creator, AI Creator, atau Digital Creator.');
+  return;
+ }
+
+ if(creators.some(c=>c.id!==id&&c.username.toLowerCase()===cleanUsername.toLowerCase())){
+  alert('Username sudah digunakan kreator lain.');
+  return;
+ }
+
+ creator.name=cleanName;
+ creator.username=cleanUsername;
+ creator.category=category.trim();
+ creator.bio=cleanBio;
+
+ localStorage.setItem('luki_custom_creators',JSON.stringify(creators));
+
+ document.getElementById('publicProfileAvatar').textContent=cleanName.charAt(0).toUpperCase();
+ document.getElementById('publicProfileName').textContent=cleanName;
+ document.getElementById('publicProfileUsername').textContent='@'+cleanUsername;
+ document.getElementById('publicProfileBio').textContent=cleanBio;
+
+ const card=document.getElementById('customCreator-'+id);
+ if(card){
+  card.querySelector('.community-avatar').textContent=cleanName.charAt(0).toUpperCase();
+  card.querySelector('strong').textContent=cleanName;
+  card.querySelectorAll('p')[0].textContent='@'+cleanUsername+' · '+category.trim();
+  card.querySelectorAll('p')[1].textContent=cleanBio;
+ }
+
+ applyCreatorFilters();
+ alert('Profil kreator berhasil diperbarui!');
+}
+
+
+function deleteCustomCreator(){
+ const panel=document.getElementById('publicCreatorProfile');
+ const id=panel.dataset.creatorId;
+ if(!id)return;
+
+ const creators=JSON.parse(localStorage.getItem('luki_custom_creators')||'[]');
+ const creator=creators.find(c=>c.id===id);
+ if(!creator)return;
+
+ const confirmed=confirm('Hapus kreator "'+creator.name+'" (@'+creator.username+')? Tindakan ini tidak dapat dibatalkan.');
+ if(!confirmed)return;
+
+ const updatedCreators=creators.filter(c=>c.id!==id);
+ localStorage.setItem('luki_custom_creators',JSON.stringify(updatedCreators));
+
+ const following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
+ localStorage.setItem('luki_community_following',JSON.stringify(following.filter(item=>item!==id)));
+
+ const card=document.getElementById('customCreator-'+id);
+ if(card)card.remove();
+
+ panel.hidden=true;
+ delete panel.dataset.creatorId;
+
+ restoreCommunityFollows();
+ applyCreatorFilters();
+
+ alert('Kreator berhasil dihapus dari komunitas.');
+}
+
+function addNewCreator(){
+ const name=document.getElementById('newCreatorName').value.trim();
+ const username=document.getElementById('newCreatorUsername').value.trim().replace(/^@/,'');
+ const category=document.getElementById('newCreatorCategory').value;
+ const bio=document.getElementById('newCreatorBio').value.trim();
+ const status=document.getElementById('addCreatorStatus');
+
+ if(!name||!username||!bio){
+  status.textContent='Lengkapi semua kolom terlebih dahulu.';
+  return;
+ }
+
+ if(!/^[a-zA-Z0-9_]{3,20}$/.test(username)){
+  status.textContent='Username harus 3-20 karakter: huruf, angka, atau underscore. Email dan spasi tidak diperbolehkan.';
+  return;
+ }
+
+ const creators=JSON.parse(localStorage.getItem('luki_custom_creators')||'[]');
+ if(creators.some(c=>c.username.toLowerCase()===username.toLowerCase())){
+  status.textContent='Username sudah terdaftar.';
+  return;
+ }
+
+ creators.push({id:username.toLowerCase(),name,username,category,bio});
+ localStorage.setItem('luki_custom_creators',JSON.stringify(creators));
+ document.getElementById('newCreatorName').value='';
+ document.getElementById('newCreatorUsername').value='';
+ document.getElementById('newCreatorBio').value='';
+ status.textContent='Kreator berhasil ditambahkan!';
+ restoreCustomCreators();
+ applyCreatorFilters();
+}
+
+function restoreCustomCreators(){
+ const directory=document.getElementById('creatorDirectory');
+ const creators=JSON.parse(localStorage.getItem('luki_custom_creators')||'[]');
+ creators.forEach(creator=>{
+  if(document.getElementById('customCreator-'+creator.id))return;
+  const card=document.createElement('article');
+  card.className='video creator-card';
+  card.id='customCreator-'+creator.id;
+  card.innerHTML='<div class="community-avatar"></div><strong></strong><p class="muted"></p><p class="muted"></p><button class="secondary" type="button">Lihat Profil</button><button type="button">＋ Follow</button>';
+  card.querySelector('.community-avatar').textContent=creator.name.charAt(0).toUpperCase();
+  card.querySelector('strong').textContent=creator.name;
+  card.querySelectorAll('p')[0].textContent='@'+creator.username+' · '+creator.category;
+  card.querySelectorAll('p')[1].textContent=creator.bio;
+  card.querySelectorAll('button')[0].addEventListener('click',()=>openCreatorProfile(creator.id));
+  card.querySelectorAll('button')[1].addEventListener('click',()=>toggleCommunityFollow(creator.id,card.querySelectorAll('button')[1]));
+  directory.appendChild(card);
+ });
+ restoreCommunityFollows();
+}
+
+function applyCreatorFilters(){
+ const active=document.querySelector('#creatorCategoryFilters .category-filter.active');
+ const category=active?.textContent.trim()||'All Creators';
+ const query=(document.getElementById('creatorSearch')?.value||'').toLowerCase().trim();
+
+ document.querySelectorAll('#creatorDirectory .creator-card').forEach(card=>{
+  const content=card.textContent.toLowerCase();
+  const categoryMatch=category==='All Creators'||content.includes(category.toLowerCase());
+  const searchMatch=content.includes(query);
+  card.hidden=!(categoryMatch&&searchMatch);
+ });
+}
+
+function searchCreators(value){
+ applyCreatorFilters();
+}
+
+function filterCreators(category,button){
+ document.querySelectorAll('#creatorCategoryFilters .category-filter').forEach(item=>{
+  item.classList.remove('active');
+ });
+ if(button)button.classList.add('active');
+ applyCreatorFilters();
+}
+
+function toggleCommunityFollow(id,button){
+ let following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
+ if(following.includes(id)){
+  following=following.filter(item=>item!==id);
+  button.textContent='＋ Follow';
+ }else{
+  following.push(id);
+  button.textContent='✓ Following';
+ }
+ localStorage.setItem('luki_community_following',JSON.stringify(following));
+ document.getElementById('communityStatus').textContent=following.length+' creators followed.';
+}
+
+function restoreCommunityFollows(){
+ const following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
+
+ document.querySelectorAll('#creatorDirectory .creator-card').forEach(card=>{
+  const button=card.querySelectorAll('button')[1];
+  if(!button)return;
+
+  let id=card.dataset.creatorId;
+  if(!id && card.id.startsWith('customCreator-')){
+   id=card.id.slice('customCreator-'.length);
+  }
+  if(!id){
+   const match=button.getAttribute('onclick')?.match(/'([^']+)'/);
+   if(match)id=match[1];
+  }
+
+  if(id){
+   card.dataset.creatorId=id;
+   button.textContent=following.includes(id)?'✓ Following':'＋ Follow';
+  }
+ });
+
+ const panel=document.getElementById('publicCreatorProfile');
+ const profileId=panel.dataset.creatorId;
+ const profileButton=document.getElementById('publicProfileFollowButton');
+
+ if(profileId && profileButton){
+  profileButton.textContent=following.includes(profileId)?'✓ Following':'＋ Follow';
+ }
+
+ document.getElementById('communityStatus').textContent=following.length+' creators followed.';
+}
+
+function editProfile(){
+ const name=prompt('Nama kreator:',localStorage.getItem('luki_name')||'LUKI CREATOR');
+ if(name===null)return;
+ const bio=prompt('Bio kreator:',localStorage.getItem('luki_bio')||'Digital Creator');
+ if(bio===null)return;
+ localStorage.setItem('luki_name',name.trim()||'LUKI CREATOR');
+ localStorage.setItem('luki_bio',bio.trim()||'Digital Creator');
+ loadProfile();
+}
+function loadProfile(){
+ document.getElementById('profileName').textContent=localStorage.getItem('luki_name')||'LUKI CREATOR';
+ document.getElementById('profileBio').textContent=localStorage.getItem('luki_bio')||'Digital Creator';
+ const following=localStorage.getItem('luki_following')==='true';
+ document.getElementById('followButton').textContent=following?'✓ Following':'＋ Follow';
+ document.getElementById('followerCount').textContent=following?'1':'0';
+ document.getElementById('followingCount').textContent=following?'1':'0';
+}
+
+// LUKI V2.8 ACTIVITY ENGINE
+(function(){
+ const KEY='luki_activity_v28';
+
+ function getItems(){
+  try{return JSON.parse(localStorage.getItem(KEY)||'[]')}
+  catch(e){return []}
+ }
+
+ window.addLukiActivity=function(message){
+  const items=getItems();
+  items.unshift({
+   id:Date.now()+'-'+Math.random().toString(36).slice(2,8),
+   message:String(message),
+   time:new Date().toLocaleString('id-ID'),
+   read:false
+  });
+  localStorage.setItem(KEY,JSON.stringify(items.slice(0,100)));
+  render();
+ };
+
+ window.renderLukiActivities=function(){
+  const list=document.getElementById('lukiActivityList');
+  const count=document.getElementById('lukiActivityCount');
+  if(!list||!count)return;
+
+  const items=getItems();
+  const unread=items.filter(x=>!x.read).length;
+  count.textContent=unread+' aktivitas belum dibaca';
+
+  list.replaceChildren();
+
+  if(!items.length){
+   list.textContent='Belum ada aktivitas.';
+   return;
+  }
+
+  items.forEach(item=>{
+   const card=document.createElement('div');
+   card.style.cssText='padding:12px;margin:8px 0;border:1px solid #8885;border-radius:10px';
+
+   const title=document.createElement('strong');
+   title.textContent=item.message+(item.read?'':' • Baru');
+
+   const time=document.createElement('p');
+   time.className='muted';
+   time.textContent=item.time;
+
+   card.append(title,time);
+   list.append(card);
+  });
+ };
+
+ window.markLukiActivitiesRead=function(){
+  const items=getItems().map(x=>({...x,read:true}));
+  localStorage.setItem(KEY,JSON.stringify(items));
+  render();
+ };
+
+ window.clearLukiActivities=function(){
+  if(!confirm('Hapus seluruh riwayat aktivitas?'))return;
+  localStorage.removeItem(KEY);
+  render();
+ };
+
+ function render(){window.renderLukiActivities()}
+
+ function wrap(name,message){
+  const original=window[name];
+  if(typeof original!=='function')return;
+
+  window[name]=function(...args){
+   const result=original.apply(this,args);
+   window.addLukiActivity(message);
+   return result;
+  };
+ }
+
+ wrap('likeVideo','Tombol Like video digunakan');
+ wrap('commentVideo','Tombol komentar digunakan');
+ wrap('toggleFollow','Status Follow profil diubah');
+ wrap('toggleCommunityFollow','Status Follow kreator diubah');
+
+ const originalPublish=window.publishVideo;
+ if(typeof originalPublish==='function'){
+  window.publishVideo=function(...args){
+   const result=originalPublish.apply(this,args);
+   if(result && typeof result.then==='function'){
+    result.then(()=>window.addLukiActivity('Proses upload video selesai'))
+          .catch(()=>{});
+   }else{
+    window.addLukiActivity('Tombol upload video digunakan');
+   }
+   return result;
+  };
+ }
+
+ render();
+})();
+
+loadProfile();
+updateDashboard();
+initVideoInteractions();
+restoreUploadedVideos();
+restoreCommunityFollows();
+
 </script>
+
+<!-- LUKI_AUTH_LOGIC_V1 -->
+<script>
+(function () {
+  const statusEl = document.getElementById('lukiAuthStatus');
+  const nameEl = document.getElementById('lukiAuthName');
+  const birthDateEl = document.getElementById('lukiAuthBirthDate');
+  const emailEl = document.getElementById('lukiAuthEmail');
+  const passwordEl = document.getElementById('lukiAuthPassword');
+  const signupBtn = document.getElementById('lukiSignupBtn');
+  const loginBtn = document.getElementById('lukiLoginBtn');
+  const logoutBtn = document.getElementById('lukiLogoutBtn');
+
+  function status(message) {
+    statusEl.textContent = message;
+  }
+
+  const cfg = window.LUKI_SUPABASE_CONFIG;
+  if (!window.supabase || !cfg || !cfg.url || !cfg.anonKey) {
+    status('Koneksi Supabase belum tersedia. Periksa koneksi internet dan konfigurasi.');
+    signupBtn.disabled = true;
+    loginBtn.disabled = true;
+    return;
+  }
+
+  const client = window.supabase.createClient(cfg.url, cfg.anonKey);
+  window.lukiSupabase = client;
+
+  function showUser(user) {
+    if (user) {
+      status('Login sebagai: ' + user.email);
+      nameEl.hidden = true;
+      birthDateEl.hidden = true;
+      signupBtn.hidden = true;
+      loginBtn.hidden = true;
+      logoutBtn.hidden = false;
+    } else {
+      status('Belum login. Silakan masuk atau daftar.');
+      nameEl.hidden = false;
+      birthDateEl.hidden = false;
+      signupBtn.hidden = false;
+      loginBtn.hidden = false;
+      logoutBtn.hidden = true;
+    }
+  }
+
+  signupBtn.addEventListener('click', async function () {
+    const email = emailEl.value.trim();
+    const password = passwordEl.value;
+    const username = nameEl.value.trim();
+    const birthDate = birthDateEl.value;
+
+    if (!email || password.length < 6 || !username || !birthDate) {
+      status('Isi nama, tanggal lahir, email, dan password minimal 6 karakter.');
+      return;
+    }
+
+    signupBtn.disabled = true;
+    status('Sedang membuat akun...');
+    try {
+      const result = await client.auth.signUp({
+        email: email,
+        password: password,
+        options: { data: { username: username, full_name: username, display_name: username, birth_date: birthDate } }
+      });
+      if (result.error) throw result.error;
+
+      if (result.data.session) {
+        status('Akun berhasil dibuat dan Anda sudah login.');
+        showUser(result.data.user);
+      } else {
+        status('Pendaftaran berhasil. Periksa email untuk konfirmasi akun sebelum login.');
+      }
+    } catch (error) {
+      status('Pendaftaran gagal: ' + error.message);
+    } finally {
+      signupBtn.disabled = false;
+    }
+  });
+
+  loginBtn.addEventListener('click', async function () {
+    const email = emailEl.value.trim();
+    const password = passwordEl.value;
+
+    if (!email || !password) {
+      status('Isi email dan password terlebih dahulu.');
+      return;
+    }
+
+    loginBtn.disabled = true;
+    status('Sedang login...');
+    try {
+      const result = await client.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+      if (result.error) throw result.error;
+      showUser(result.data.user);
+    } catch (error) {
+      status('Login gagal: ' + error.message);
+    } finally {
+      loginBtn.disabled = false;
+    }
+  });
+
+  logoutBtn.addEventListener('click', async function () {
+    logoutBtn.disabled = true;
+    try {
+      const result = await client.auth.signOut();
+      if (result.error) throw result.error;
+      showUser(null);
+      status('Anda sudah logout.');
+    } catch (error) {
+      status('Logout gagal: ' + error.message);
+    } finally {
+      logoutBtn.disabled = false;
+    }
+  });
+
+  client.auth.onAuthStateChange(function (_event, session) {
+    showUser(session ? session.user : null);
+    window.lukiCurrentUserId=session ? session.user.id : null;
+    if(session) loadLukiPublicVideos();
+  });
+
+  client.auth.getSession().then(function (result) {
+    if (result.error) {
+      status('Gagal memeriksa sesi: ' + result.error.message);
+      return;
+    }
+    showUser(result.data.session ? result.data.session.user : null);
+    window.lukiCurrentUserId=result.data.session ? result.data.session.user.id : null;
+    if(result.data.session) loadLukiPublicVideos();
+  });
+})();
+</script>
+
 </body>
 </html>
