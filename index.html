@@ -706,6 +706,62 @@ body.luki-section-mode main>section#creatorDashboard.luki-active-section{width:1
 .bha-bottom-nav .bha-upload-nav span{display:grid;place-items:center;width:36px;height:29px;border-radius:9px;background:#39dcff;color:#071326;font-size:25px;}
 @media(min-width:700px){.bha-profile-page{padding:28px!important}.bha-profile-tabs{margin-left:-28px;margin-right:-28px}.bha-profile-tab-panel{min-height:240px;}}
 
+
+/* BHA-BHAN FIX: profil dan dashboard benar-benar selebar layar HP */
+@media(max-width:759px){
+ body.luki-section-mode{
+  width:100%;
+  min-height:100dvh;
+  height:100dvh;
+  margin:0;
+  padding:0 0 calc(68px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box;
+  overflow:hidden;
+ }
+ body.luki-section-mode main{
+  display:block;
+  position:relative;
+  width:100%!important;
+  max-width:none!important;
+  height:calc(100dvh - 68px - env(safe-area-inset-bottom))!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0!important;
+  box-sizing:border-box;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+ }
+ body.luki-section-mode main>section.luki-active-section{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:100%!important;
+  margin:0!important;
+  border-left:0!important;
+  border-right:0!important;
+  border-radius:0!important;
+  box-sizing:border-box!important;
+ }
+ body.luki-section-mode main>section#creator.luki-active-section,
+ body.luki-section-mode main>section#creatorDashboard.luki-active-section{
+  width:100%!important;
+  max-width:none!important;
+  min-height:100%!important;
+  margin:0!important;
+  padding-left:14px!important;
+  padding-right:14px!important;
+  border-radius:0!important;
+ }
+ body.luki-section-mode footer.bha-bottom-nav{
+  position:fixed!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  width:100%!important;
+  z-index:100!important;
+ }
+}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
