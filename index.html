@@ -1069,7 +1069,7 @@ function createStoredVideoCard(record){
  caption.textContent=captionText;
  const hashtagList=document.createElement('div');
  hashtagList.className='luki-hashtag-list';
- const hashtags=captionText.match(/#[\\p{L}\\p{N}_]+/gu)||[];
+ const hashtags=captionText.match(/#[\p{L}\p{N}_]+/gu)||[];
  [...new Set(hashtags)].slice(0,8).forEach(tag=>{
   const chip=document.createElement('span');
   chip.className='luki-hashtag';
