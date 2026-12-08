@@ -670,6 +670,39 @@ footer.bha-bottom-nav a.bha-upload-nav{color:#fff;background:linear-gradient(145
 body.luki-video-home main{height:calc(100dvh - 68px);}
 @media(max-width:370px){footer.bha-bottom-nav a small{font-size:9px;}footer.bha-bottom-nav a span{font-size:19px;}}
 
+
+/* BHA-BHAN PROFILE & REAL SCREEN NAV V1.9 */
+body.luki-section-mode{padding-bottom:82px;overflow-x:hidden;}
+body.luki-section-mode main{height:auto;min-height:calc(100dvh - 82px);overflow:visible;padding:14px;}
+body.luki-section-mode main>section{display:none!important;}
+body.luki-section-mode main>section.luki-active-section{display:block!important;min-height:calc(100dvh - 110px);margin:0 auto 12px;max-width:700px;}
+body.luki-section-mode main>section#feed.luki-active-section{display:block!important;}
+.bha-profile-page{text-align:center;padding:20px 14px 24px!important;background:#141a25;border:1px solid #2a3545;}
+.bha-profile-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.bha-profile-top .avatar{width:82px;height:82px;flex:0 0 82px;border:2px solid #39dcff;}
+.bha-profile-page>#profileName{display:block;font-size:21px;margin:4px 0;}
+.bha-profile-page>#profileBio{margin:7px 0 3px;}
+.bha-profile-page .bha-bio-link{display:inline-block;color:#39dcff;font-size:13px;margin:5px 0 10px;}
+.bha-profile-stats{display:grid!important;grid-template-columns:repeat(3,1fr);gap:8px!important;margin:14px 0!important;}
+.bha-profile-stats .stat{padding:12px 4px;background:#1d2938;border:1px solid #304357;border-radius:12px;}
+.bha-profile-stats .stat strong{display:block;color:#fff;font-size:21px;}
+.bha-profile-stats .stat span{font-size:12px;color:#aab8c8;}
+.bha-profile-actions{display:flex;gap:9px;margin:12px 0 18px;}
+.bha-profile-actions button{flex:1;min-height:42px;}
+.bha-profile-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #344253;margin:18px -14px 0;}
+.bha-profile-tabs button{border-radius:0;background:transparent;color:#aeb9c7;padding:13px 2px;border-bottom:2px solid transparent;font-size:12px;}
+.bha-profile-tabs button.active{color:#39dcff;border-bottom-color:#39dcff;}
+.bha-profile-tab-panel{display:none;text-align:left;padding-top:14px;min-height:180px;}
+.bha-profile-tab-panel.active{display:block;}
+.bha-video-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;}
+.bha-profile-video{position:relative;display:flex;align-items:flex-end;justify-content:center;aspect-ratio:3/4;border-radius:3px;padding:8px 5px;background:linear-gradient(145deg,#26394b,#101722);background-size:cover;background-position:center;color:white;overflow:hidden;}
+.bha-profile-video span{width:100%;padding:5px 3px;background:rgba(0,0,0,.62);font-size:11px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.bha-bottom-nav{display:grid!important;grid-template-columns:repeat(5,1fr);gap:2px;padding:7px 4px calc(7px + env(safe-area-inset-bottom))!important;min-height:68px;}
+.bha-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:20px;}
+.bha-bottom-nav a small{font-size:10px;color:#cbd5e1;}
+.bha-bottom-nav .bha-upload-nav span{display:grid;place-items:center;width:36px;height:29px;border-radius:9px;background:#39dcff;color:#071326;font-size:25px;}
+@media(min-width:700px){.bha-profile-page{padding:28px!important}.bha-profile-tabs{margin-left:-28px;margin-right:-28px}.bha-profile-tab-panel{min-height:240px;}}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -713,24 +746,28 @@ body.luki-video-home main{height:calc(100dvh - 68px);}
  </div>
 </section>
 
-<section id="creator" class="panel">
- <h2>Creator Profile</h2>
- <div class="creator-head">
-  <div class="avatar">L</div>
-  <div>
-   <strong id="profileName">LUKI CREATOR</strong>
-   <div class="muted">@lukidigitalvision</div>
-   <div class="muted" id="profileBio">Digital Creator</div>
-  </div>
+<section id="creator" class="panel bha-profile-page">
+ <div class="bha-profile-top"><div class="avatar" id="bhaProfileAvatar">L</div><button class="secondary" onclick="editProfile()">Edit Profile</button></div>
+ <strong id="profileName">LUKI CREATOR</strong>
+ <div class="muted" id="profileHandle">@lukidigitalvision</div>
+ <div class="muted" id="profileBio">Digital Creator</div>
+ <a id="profileBioLink" class="bha-bio-link" href="#" target="_blank" rel="noopener" hidden>↗ Tautan bio</a>
+ <div class="stats bha-profile-stats">
+  <div class="stat"><strong id="posts">0</strong><span>Video</span></div>
+  <div class="stat"><strong id="followerCount">0</strong><span>Followers</span></div>
+  <div class="stat"><strong id="followingCount">0</strong><span>Following</span></div>
  </div>
- <div class="stats">
-  <div class="stat"><strong id="posts">0</strong><span class="muted">Posts</span></div>
-  <div class="stat"><strong id="followerCount">0</strong><span class="muted">Followers</span></div>
-  <div class="stat"><strong id="followingCount">0</strong><span class="muted">Following</span></div>
+ <div class="bha-profile-actions"><button id="followButton" onclick="toggleFollow()">＋ Follow</button><button class="secondary" onclick="openSection('creatorDashboard')">Creator Dashboard</button></div>
+ <div class="bha-profile-tabs" role="tablist">
+  <button class="active" data-profile-tab="videos" onclick="switchProfileTab('videos',this)">▦ Video</button>
+  <button data-profile-tab="reposts" onclick="switchProfileTab('reposts',this)">⟳ Repost</button>
+  <button data-profile-tab="liked" onclick="switchProfileTab('liked',this)">♥ Disukai</button>
+  <button data-profile-tab="links" onclick="switchProfileTab('links',this)">↗ Tautan</button>
  </div>
- <p class="muted">Building The Digital Future.</p>
- <button id="followButton" onclick="toggleFollow()">＋ Follow</button>
- <button onclick="editProfile()">Edit Profile</button>
+ <div class="bha-profile-tab-panel active" id="profileTabVideos"><div id="profileVideoGrid" class="bha-video-grid"></div></div>
+ <div class="bha-profile-tab-panel" id="profileTabReposts"><p class="muted">Video yang kamu repost akan muncul di sini.</p></div>
+ <div class="bha-profile-tab-panel" id="profileTabLiked"><p class="muted">Video yang kamu sukai akan muncul di sini.</p></div>
+ <div class="bha-profile-tab-panel" id="profileTabLinks"><h3>Tautan kreator</h3><p class="muted">Tambahkan satu tautan utama ke bio profilmu.</p><a id="profileLinksOpen" href="#" target="_blank" rel="noopener" hidden>Buka tautan ↗</a></div>
 </section>
 
 
@@ -863,10 +900,9 @@ body.luki-video-home main{height:calc(100dvh - 68px);}
 </section>
 </main>
 <footer class="bha-bottom-nav">
- <a href="#feed" aria-label="Beranda video"><span>⌂</span><small>Beranda</small></a>
+ <a href="#feed" aria-label="Beranda video"><span>⌂</span><small>Home</small></a>
  <a href="#creatorCommunity" aria-label="Jelajah kreator"><span>⌕</span><small>Jelajah</small></a>
  <a href="#upload" class="bha-upload-nav" aria-label="Upload video"><span>＋</span><small>Upload</small></a>
- <a href="#creatorDashboard" aria-label="Dashboard kreator"><span>▦</span><small>Dashboard</small></a>
  <a href="#live" aria-label="LIVE"><span>●</span><small>LIVE</small></a>
  <a href="#creator" aria-label="Profil"><span>♙</span><small>Profil</small></a>
 </footer>
@@ -2312,34 +2348,56 @@ function applyLukiVideoSearch(){
  else start();
 })();
 
-/* LUKI VIDEO-FIRST APP NAVIGATION */
-(function initLukiAppNavigation(){
- document.body.classList.add('luki-video-home');
- const sections=['home','lukiAuth','creator','creatorCommunity','lukiActivityCenter','creatorDashboard','feed','live','upload'];
- function openSection(id){
-  const target=document.getElementById(id);
-  if(!target)return;
-  document.body.classList.remove('luki-video-home');
-  document.body.classList.add('luki-section-mode');
-  sections.forEach(name=>{
-   const el=document.getElementById(name);
-   if(el)el.classList.toggle('luki-active-section',name===id || (id==='upload'&&name==='lukiAuth'));
-  });
-  target.scrollIntoView({behavior:'instant',block:'start'});
-  if(id==='feed'){
-   document.body.classList.remove('luki-section-mode');
-   document.body.classList.add('luki-video-home');
-  }
+/* BHA-BHAN APP NAVIGATION — tampilkan satu layar pada satu waktu */
+const bhaSections=['home','lukiAuth','creator','creatorCommunity','lukiActivityCenter','creatorDashboard','feed','live','upload'];
+function openSection(id){
+ const target=document.getElementById(id);
+ if(!target)return;
+ document.body.classList.remove('luki-video-home');
+ document.body.classList.add('luki-section-mode');
+ bhaSections.forEach(name=>{
+  const el=document.getElementById(name);
+  if(el)el.classList.toggle('luki-active-section',name===id);
+ });
+ if(id==='feed'){
+  document.body.classList.remove('luki-section-mode');
+  document.body.classList.add('luki-video-home');
  }
+ window.scrollTo({top:0,behavior:'instant'});
+}
+function switchProfileTab(name,button){
+ document.querySelectorAll('.bha-profile-tabs button').forEach(b=>b.classList.toggle('active',b===button));
+ document.querySelectorAll('.bha-profile-tab-panel').forEach(p=>p.classList.remove('active'));
+ const panel=document.getElementById('profileTab'+name.charAt(0).toUpperCase()+name.slice(1));
+ if(panel)panel.classList.add('active');
+ if(name==='videos')renderBhaProfileVideos();
+}
+function renderBhaProfileVideos(){
+ const grid=document.getElementById('profileVideoGrid'),feed=document.getElementById('videoFeed');
+ if(!grid||!feed)return;
+ grid.replaceChildren();
+ feed.querySelectorAll('article.video').forEach(card=>{
+  if(card.classList.contains('luki-search-hidden'))return;
+  const video=card.querySelector('video');
+  const tile=document.createElement('button');tile.type='button';tile.className='bha-profile-video';
+  if(video&&video.poster)tile.style.backgroundImage='url('+video.poster+')';
+  const label=document.createElement('span');label.textContent=card.querySelector('.luki-video-title')?.textContent||card.querySelector('.reel-info strong')?.textContent||'Video';
+  tile.append(label);tile.addEventListener('click',()=>openSection('feed'));grid.append(tile);
+ });
+ if(!grid.children.length){const empty=document.createElement('p');empty.className='muted';empty.textContent='Video yang kamu publikasikan akan muncul di sini.';grid.append(empty);}
+}
+(function initBhaAppNavigation(){
+ document.body.classList.add('luki-video-home');
  document.querySelectorAll('nav a,footer a').forEach(link=>{
   link.addEventListener('click',event=>{
    const id=(link.getAttribute('href')||'').slice(1);
-   if(!sections.includes(id))return;
-   event.preventDefault();
-   openSection(id);
+   if(!bhaSections.includes(id))return;
+   event.preventDefault();openSection(id);
   });
  });
-
+ const original=window.loadProfile;
+ if(typeof original==='function')window.loadProfile=function(){original();renderBhaProfileVideos();};
+ window.addEventListener('load',renderBhaProfileVideos);
 })();
 
 
