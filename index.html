@@ -3,7 +3,7 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>LUKI DIGITAL VISION | LUKI PLATFORM</title>
 <meta name="description" content="LUKI PLATFORM adalah platform video dan komunitas kreator resmi dari LUKI DIGITAL VISION. Create, share, and grow bersama komunitas digital.">
 <meta name="application-name" content="LUKI DIGITAL VISION">
@@ -595,12 +595,6 @@ body.luki-video-home .luki-search-panel p{
  #videoFeed article.video>.luki-sound-toggle{top:80px!important;right:9px!important;min-width:108px!important;height:48px!important;min-height:48px!important;font-size:16px!important;}
 }
 
-/* VIEWPORT RECOVERY — ukuran feed stabil saat zoom kembali 100% */
-:root{--luki-viewport-height:100dvh;}
-body.luki-video-home main{
- height:calc(var(--luki-viewport-height, 100dvh) - 68px)!important;
- min-height:0!important;
-}
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -2238,29 +2232,6 @@ function applyLukiVideoSearch(){
 
 })();
 
-/* LUKI VIEWPORT RECOVERY — izinkan zoom HP dan pulihkan geometri saat kembali 100% */
-(function initLukiViewportRecovery(){
- const root=document.documentElement;
- const viewport=document.querySelector('meta[name="viewport"]');
- if(viewport) viewport.setAttribute('content','width=device-width, initial-scale=1, viewport-fit=cover');
-
- function restoreStableViewport(){
-  const visual=window.visualViewport;
-  const scale=visual && Number.isFinite(visual.scale) ? visual.scale : 1;
-  // Jangan ubah ukuran layout ketika pengguna sedang memperbesar.
-  // Saat skala kembali normal, sinkronkan tinggi area aplikasi dengan layar.
-  if(Math.abs(scale-1)>0.02) return;
-  const height=window.innerHeight || root.clientHeight;
-  if(height>0) root.style.setProperty('--luki-viewport-height',height+'px');
- }
-
- restoreStableViewport();
- window.addEventListener('resize',restoreStableViewport,{passive:true});
- window.addEventListener('orientationchange',()=>window.setTimeout(restoreStableViewport,250),{passive:true});
- if(window.visualViewport){
-  window.visualViewport.addEventListener('resize',restoreStableViewport,{passive:true});
- }
-})();
 
 </script>
 
