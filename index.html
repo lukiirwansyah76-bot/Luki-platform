@@ -697,7 +697,7 @@ async function renderVideoComments(card){
  }
  const client=window.lukiSupabase;
  const videoId=card.dataset.videoId;
- if(!client || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(videoId)){
+ if(!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId)){
   const local=getVideoState(card).comments;
   box.textContent='';
   const heading=document.createElement('strong');
@@ -770,7 +770,7 @@ async function likeVideo(button){
  if(!card)return;
  const client=window.lukiSupabase;
  const videoId=card.dataset.videoId;
- if(!client || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(videoId)){
+ if(!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId)){
   const state=getVideoState(card);
   state.liked=!state.liked;
   saveVideoState(card,state);
@@ -815,7 +815,7 @@ async function commentVideo(button){
  const value=prompt('Tulis komentar (maksimal 2.000 karakter):');
  if(!value || !value.trim())return;
  if(value.trim().length>2000){alert('Komentar maksimal 2.000 karakter.');return;}
- if(!client || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(videoId)){
+ if(!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId)){
   const state=getVideoState(card);
   state.comments.push({text:value.trim(),date:new Date().toLocaleString()});
   saveVideoState(card,state);
