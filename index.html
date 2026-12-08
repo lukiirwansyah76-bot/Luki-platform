@@ -1306,9 +1306,6 @@ async function renderVideoComments(card){
  if(!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId)){
   const local=getVideoState(card).comments;
   box.textContent='';
-  const heading=document.createElement('strong');
-  heading.textContent='Comments ('+local.length+')';
-  box.appendChild(heading);
   local.forEach(item=>{
    const p=document.createElement('p');
    p.textContent=item.text;
@@ -1340,9 +1337,6 @@ async function renderVideoComments(card){
    likeButton.classList.toggle('liked',liked);
   }
   box.textContent='';
-  const heading=document.createElement('strong');
-  heading.textContent='Comments ('+(comments.data||[]).length+')';
-  box.appendChild(heading);
   (comments.data||[]).forEach(item=>{
    const p=document.createElement('p');
    p.className='muted';
