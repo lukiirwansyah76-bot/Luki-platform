@@ -860,6 +860,62 @@ body.luki-video-home footer a,body.luki-video-home footer button{
  }
  body.luki-video-home #videoFeed article.video .reel-info .actions .luki-action-icon{font-size:33px!important;}
 }
+
+
+/* LUKI VIDEO DESCRIPTION VISIBILITY FIX — keep title and caption readable */
+#videoFeed article.video .reel-info{
+ z-index:8!important;
+ display:flex!important;
+ flex-direction:column!important;
+ justify-content:flex-end!important;
+ align-items:stretch!important;
+ box-sizing:border-box!important;
+ padding:24px 112px 30px 18px!important;
+ background:linear-gradient(0deg,rgba(0,0,0,.96) 0%,rgba(0,0,0,.82) 30%,rgba(0,0,0,.38) 62%,transparent 100%)!important;
+ overflow:visible!important;
+}
+#videoFeed article.video .reel-info .luki-video-title{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:9!important;
+ width:100%!important;max-width:100%!important;
+ margin:0 0 9px!important;padding:0!important;
+ color:#fff!important;font-size:25px!important;line-height:1.28!important;
+ font-weight:900!important;text-shadow:0 2px 7px #000!important;
+ white-space:normal!important;overflow-wrap:anywhere!important;
+}
+#videoFeed article.video .reel-info .luki-video-meta{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:9!important;
+ margin:0 0 9px!important;padding:0!important;
+ color:#ffe6a6!important;font-size:17px!important;line-height:1.4!important;
+ font-weight:800!important;text-shadow:0 2px 6px #000!important;
+}
+#videoFeed article.video .reel-info .luki-video-caption{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:relative!important;z-index:9!important;
+ width:100%!important;max-width:100%!important;
+ margin:0!important;padding:0!important;
+ color:#fff!important;font-size:20px!important;line-height:1.48!important;
+ font-weight:600!important;text-shadow:0 2px 7px #000!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+ -webkit-line-clamp:unset!important;-webkit-box-orient:initial!important;
+ overflow:visible!important;
+}
+#videoFeed article.video .reel-info .luki-hashtag-list{
+ position:relative!important;z-index:9!important;margin-top:9px!important;
+}
+#videoFeed article.video .reel-info .actions{
+ z-index:15!important;
+}
+#videoFeed article.video .video-comments{
+ z-index:16!important;
+}
+@media(max-width:390px){
+ #videoFeed article.video .reel-info{padding:20px 96px 26px 14px!important;}
+ #videoFeed article.video .reel-info .luki-video-title{font-size:22px!important;}
+ #videoFeed article.video .reel-info .luki-video-meta{font-size:16px!important;}
+ #videoFeed article.video .reel-info .luki-video-caption{font-size:18px!important;line-height:1.45!important;}
+}
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
