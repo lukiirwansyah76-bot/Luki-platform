@@ -4,13 +4,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>LUKI DIGITAL VISION | LUKI PLATFORM</title>
-<meta name="description" content="LUKI PLATFORM adalah platform video dan komunitas kreator resmi dari LUKI DIGITAL VISION. Create, share, and grow bersama komunitas digital.">
-<meta name="application-name" content="LUKI DIGITAL VISION">
+<title>BHA-BHAN | by LUKI DIGITAL VISION</title>
+<meta name="description" content="BHA-BHAN adalah platform video dan komunitas kreator dari LUKI DIGITAL VISION. Watch, create, and connect.">
+<meta name="application-name" content="BHA-BHAN">
 <meta name="theme-color" content="#101318">
 <meta property="og:type" content="website">
-<meta property="og:title" content="LUKI DIGITAL VISION | LUKI PLATFORM">
-<meta property="og:description" content="Platform video dan komunitas kreator dari LUKI DIGITAL VISION.">
+<meta property="og:title" content="BHA-BHAN | by LUKI DIGITAL VISION">
+<meta property="og:description" content="BHA-BHAN — platform video dan komunitas kreator dari LUKI DIGITAL VISION.">
 <meta property="og:url" content="https://lukiirwansyah76-bot.github.io/Luki-platform/">
 <style>
 :root{--bg:#101318;--panel:#191d27;--purple:#7c3aed;--light:#a78bfa;--white:#fff;--muted:#a5a9b5}
@@ -623,7 +623,7 @@ body.luki-video-home .luki-search-panel p{
 <main>
 <section class="hero" id="home">
  <div class="tag">CREATE. SHARE. GROW.</div>
- <h1>Welcome to LUKI PLATFORM</h1>
+ <h1>Welcome to BHA-BHAN</h1>
  <p>Tempat kreator berbagi karya, membangun komunitas, dan tumbuh bersama dalam dunia digital.</p>
  <button onclick="document.getElementById('feed').scrollIntoView()">Explore Video</button>
 </section>
@@ -723,7 +723,7 @@ body.luki-video-home .luki-search-panel p{
 <!-- LUKI_V28_ACTIVITY_CENTER -->
 <section id="lukiActivityCenter" class="panel">
  <h2>🔔 Activity Center</h2>
- <p class="muted">Riwayat aktivitas LUKI PLATFORM</p>
+ <p class="muted">Riwayat aktivitas BHA-BHAN</p>
  <p id="lukiActivityCount">0 aktivitas belum dibaca</p>
  <div style="display:flex;gap:8px;flex-wrap:wrap">
   <button onclick="markLukiActivitiesRead()">Tandai Dibaca</button>
@@ -1232,9 +1232,9 @@ async function copyVideoLink(card,button){
 }
 async function shareVideoCard(card,button){
  const url=getPublicVideoShareUrl(card);if(!url)return;
- const title=card.querySelector('.reel-info strong')?.textContent||'Video LUKI PLATFORM';
+ const title=card.querySelector('.reel-info strong')?.textContent||'Video BHA-BHAN';
  try{
-  if(navigator.share){await navigator.share({title,text:'Lihat video ini di LUKI DIGITAL VISION — LUKI PLATFORM',url});}
+  if(navigator.share){await navigator.share({title,text:'Lihat video ini di BHA-BHAN — by LUKI DIGITAL VISION',url});}
   else if(navigator.clipboard){await navigator.clipboard.writeText(url);button.querySelector('span:last-child').textContent='Tautan disalin';}
   else{window.prompt('Bagikan tautan video ini:',url);}
  }catch(error){if(error && error.name!=='AbortError')window.prompt('Salin tautan video ini:',url);}
