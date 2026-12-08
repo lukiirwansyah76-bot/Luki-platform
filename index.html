@@ -8,6 +8,12 @@
 <meta name="description" content="BHA-BHAN adalah platform video dan komunitas kreator dari LUKI DIGITAL VISION. Watch, create, and connect.">
 <meta name="application-name" content="BHA-BHAN">
 <meta name="theme-color" content="#101318">
+<link rel="manifest" href="/Luki-platform/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/Luki-platform/icons/bha-bhan.svg">
+<link rel="apple-touch-icon" href="/Luki-platform/icons/bha-bhan.svg">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BHA-BHAN">
 <meta property="og:type" content="website">
 <meta property="og:title" content="BHA-BHAN | by LUKI DIGITAL VISION">
 <meta property="og:description" content="BHA-BHAN — platform video dan komunitas kreator dari LUKI DIGITAL VISION.">
@@ -2337,5 +2343,15 @@ function applyLukiVideoSearch(){
 })();
 </script>
 
+
+<script>
+/* BHA-BHAN PWA registration */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/Luki-platform/sw.js', { scope: '/Luki-platform/' })
+      .catch(function (error) { console.warn('BHA-BHAN PWA registration failed:', error); });
+  });
+}
+</script>
 </body>
 </html>
