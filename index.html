@@ -1979,13 +1979,27 @@ function editProfile(){
  if(name===null)return;
  const bio=prompt('Bio kreator:',localStorage.getItem('luki_bio')||'Digital Creator');
  if(bio===null)return;
+ const link=prompt('Tautan bio (opsional, contoh https://lynk.id/username):',localStorage.getItem('luki_bio_link')||'');
+ if(link===null)return;
  localStorage.setItem('luki_name',name.trim()||'LUKI CREATOR');
  localStorage.setItem('luki_bio',bio.trim()||'Digital Creator');
+ localStorage.setItem('luki_bio_link',link.trim());
  loadProfile();
 }
 function loadProfile(){
- document.getElementById('profileName').textContent=localStorage.getItem('luki_name')||'LUKI CREATOR';
- document.getElementById('profileBio').textContent=localStorage.getItem('luki_bio')||'Digital Creator';
+ const name=localStorage.getItem('luki_name')||'LUKI CREATOR';
+ const bio=localStorage.getItem('luki_bio')||'Digital Creator';
+ const link=localStorage.getItem('luki_bio_link')||'';
+ document.getElementById('profileName').textContent=name;
+ document.getElementById('profileBio').textContent=bio;
+ const bioLink=document.getElementById('profileBioLink');
+ const linksOpen=document.getElementById('profileLinksOpen');
+ if(bioLink&&linksOpen){
+  const safeLink=/^https?:\/\//i.test(link)?link:'';
+  bioLink.href=safeLink||'#';bioLink.hidden=!safeLink;
+  linksOpen.href=safeLink||'#';linksOpen.hidden=!safeLink;
+  linksOpen.textContent=safeLink||'Belum ada tautan bio.';
+ }
  const following=localStorage.getItem('luki_following')==='true';
  document.getElementById('followButton').textContent=following?'✓ Following':'＋ Follow';
  document.getElementById('followerCount').textContent=following?'1':'0';
