@@ -599,6 +599,21 @@ body.luki-section-mode footer{z-index:50;}
  body.luki-video-home #videoFeed article.video .reel-info{padding-right:78px;}
 }
 
+
+/* LUKI VIDEO SEARCH */
+.luki-search-panel{margin:10px 16px 12px;padding:10px 12px;border:1px solid rgba(57,220,255,.3);border-radius:16px;background:#0c1b2d;box-sizing:border-box;}
+.luki-search-row{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 10px;border:1px solid #34516b;border-radius:12px;background:#071326;}
+.luki-search-icon{font-size:25px;line-height:1;color:#39dcff;}
+#lukiVideoSearch{flex:1;min-width:0;width:100%;margin:0;padding:11px 2px;border:0;outline:0;background:transparent;color:#fff;font-size:15px;}
+#lukiVideoSearch::placeholder{color:#a9b9ca;}
+#lukiVideoSearchClear{width:38px;min-width:38px;height:38px;padding:0;border-radius:10px;font-size:18px;}
+#lukiVideoSearchStatus{margin:7px 2px 0;color:#a9b9ca;font-size:12px;line-height:1.4;}
+#videoFeed article.video.luki-search-hidden{display:none!important;}
+#videoFeed .luki-search-empty{min-height:150px;display:flex;align-items:center;justify-content:center;padding:22px;text-align:center;color:#c5d4e3;}
+body.luki-video-home .luki-search-panel{margin:8px 12px 10px;}
+body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
+@media(max-width:380px){#lukiVideoSearch{font-size:14px}.luki-search-panel{padding:8px}}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -744,6 +759,14 @@ body.luki-section-mode footer{z-index:50;}
 
 <section id="feed">
  <h2>Short Video Feed</h2>
+ <div class="luki-search-panel" role="search" aria-label="Cari video dan kreator">
+  <div class="luki-search-row">
+   <span class="luki-search-icon" aria-hidden="true">⌕</span>
+   <input id="lukiVideoSearch" type="search" placeholder="Cari video, judul, caption, kreator..." autocomplete="off" aria-label="Cari video atau kreator">
+   <button type="button" id="lukiVideoSearchClear" aria-label="Hapus pencarian" hidden>✕</button>
+  </div>
+  <p id="lukiVideoSearchStatus" aria-live="polite">Temukan video berdasarkan judul, caption, atau akun kreator.</p>
+ </div>
  <div class="feed" id="videoFeed">
   <p class="muted" id="videoFeedStatus">Memuat video komunitas...</p>
  </div>
@@ -1066,6 +1089,8 @@ async function loadLukiPublicVideos(){
    };
    feed.prepend(createStoredVideoCard(record));
   }
+
+  applyLukiVideoSearch();
 
   const ownCount=rows.filter(item=>item.user_id===window.lukiCurrentUserId).length;
   localStorage.setItem('luki_uploaded',String(ownCount));
@@ -1988,6 +2013,62 @@ restoreCommunityFollows();
     syncVideoDeleteControls();
     loadLukiPublicVideos();
   });
+})();
+
+
+/* LUKI VIDEO SEARCH ENGINE */
+function applyLukiVideoSearch(){
+ const input=document.getElementById('lukiVideoSearch');
+ const feed=document.getElementById('videoFeed');
+ const status=document.getElementById('lukiVideoSearchStatus');
+ const clear=document.getElementById('lukiVideoSearchClear');
+ if(!input||!feed)return;
+ const query=input.value.trim().toLocaleLowerCase('id');
+ if(clear)clear.hidden=!query;
+ const cards=Array.from(feed.querySelectorAll('article.video'));
+ let visible=0;
+ cards.forEach(card=>{
+  const title=card.querySelector('.reel-info strong')?.textContent||'';
+  const caption=card.querySelector('.reel-info')?.textContent||'';
+  const owner=card.dataset.ownerId||'';
+  const searchable=(title+' '+caption+' '+owner+' '+card.dataset.videoId).toLocaleLowerCase('id');
+  const match=!query||searchable.includes(query);
+  card.classList.toggle('luki-search-hidden',!match);
+  if(match)visible++;
+ });
+ let empty=feed.querySelector('.luki-search-empty');
+ if(query&&visible===0){
+  if(!empty){empty=document.createElement('div');empty.className='luki-search-empty';feed.appendChild(empty);}
+  empty.textContent='Tidak ada video yang cocok dengan “'+input.value.trim()+'”. Coba kata kunci lain.';
+ }else if(empty){empty.remove();}
+ if(status){
+  status.textContent=query
+   ? visible+' video cocok untuk “'+input.value.trim()+'”.'
+   : 'Temukan video berdasarkan judul, caption, atau akun kreator.';
+ }
+}
+(function initLukiVideoSearch(){
+ function start(){
+  const input=document.getElementById('lukiVideoSearch');
+  const clear=document.getElementById('lukiVideoSearchClear');
+  const feed=document.getElementById('videoFeed');
+  if(!input||input.dataset.ready)return;
+  input.dataset.ready='1';
+  input.addEventListener('input',applyLukiVideoSearch);
+  input.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){input.value='';applyLukiVideoSearch();input.blur();}
+   if(event.key==='Enter'){document.getElementById('feed')?.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+  if(clear)clear.addEventListener('click',()=>{
+   input.value='';applyLukiVideoSearch();input.focus();
+  });
+  if(feed&&'MutationObserver'in window){
+   const observer=new MutationObserver(()=>applyLukiVideoSearch());
+   observer.observe(feed,{childList:true});
+  }
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});
+ else start();
 })();
 
 /* LUKI VIDEO-FIRST APP NAVIGATION */
