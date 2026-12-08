@@ -86,6 +86,8 @@ set search_path = public
 as $$
 declare
   generated_username text;
+  display_label text;
+  inserted_rows integer;
 begin
   generated_username :=
     coalesce(
@@ -95,18 +97,30 @@ begin
           '[^a-z0-9_]', '', 'g'
         ), ''
       ),
-      'user_' || substr(new.id::text, 1, 8)
+      'user_' || substr(replace(new.id::text, '-', ''), 1, 12)
     );
 
+  display_label := coalesce(
+    nullif(new.raw_user_meta_data->>'display_name', ''),
+    nullif(new.raw_user_meta_data->>'name', ''),
+    'LUKI Creator'
+  );
+
   insert into public.profiles(user_id, username, display_name)
-  values (
-    new.id,
-    generated_username,
-    coalesce(new.raw_user_meta_data->>'display_name',
-             new.raw_user_meta_data->>'name',
-             'LUKI Creator')
-  )
-  on conflict (user_id) do nothing;
+  values (new.id, generated_username, display_label)
+  on conflict do nothing;
+
+  get diagnostics inserted_rows = row_count;
+
+  if inserted_rows = 0 then
+    insert into public.profiles(user_id, username, display_name)
+    values (
+      new.id,
+      'user_' || substr(replace(new.id::text, '-', ''), 1, 20),
+      display_label
+    )
+    on conflict (user_id) do nothing;
+  end if;
 
   return new;
 end;
