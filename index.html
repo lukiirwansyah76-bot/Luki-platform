@@ -287,8 +287,8 @@ footer a{font-size:13px}
  <h2>🔐 Akun LUKI</h2>
  <p class="muted">Masuk atau buat akun untuk menggunakan identitas LUKI.</p>
  <div id="lukiAuthStatus" class="muted">Memeriksa koneksi...</div>
- <input id="lukiAuthName" type="text" placeholder="Nama kreator (untuk daftar)">
- <input id="lukiAuthBirthDate" type="date" autocomplete="bday" title="Tanggal lahir">
+ <input id="lukiAuthName" type="text" placeholder="Nama kreator (untuk daftar)" hidden>
+ <input id="lukiAuthBirthDate" type="date" autocomplete="bday" title="Tanggal lahir (khusus daftar)" hidden>
  <input id="lukiAuthEmail" type="email" placeholder="Email" autocomplete="email">
  <input id="lukiAuthPassword" type="password" placeholder="Password minimal 6 karakter" autocomplete="current-password">
  <div class="actions">
@@ -1433,8 +1433,8 @@ restoreCommunityFollows();
       logoutBtn.hidden = false;
     } else {
       status('Belum login. Silakan masuk atau daftar.');
-      nameEl.hidden = false;
-      birthDateEl.hidden = false;
+      nameEl.hidden = true;
+      birthDateEl.hidden = true;
       signupBtn.hidden = false;
       loginBtn.hidden = false;
       logoutBtn.hidden = true;
@@ -1442,6 +1442,13 @@ restoreCommunityFollows();
   }
 
   signupBtn.addEventListener('click', async function () {
+    if (nameEl.hidden || birthDateEl.hidden) {
+      nameEl.hidden = false;
+      birthDateEl.hidden = false;
+      nameEl.focus();
+      status('Mode daftar akun: isi nama dan tanggal lahir, lalu tekan Daftar lagi.');
+      return;
+    }
     const email = emailEl.value.trim();
     const password = passwordEl.value;
     const username = nameEl.value.trim();
@@ -1476,6 +1483,8 @@ restoreCommunityFollows();
   });
 
   loginBtn.addEventListener('click', async function () {
+    nameEl.hidden = true;
+    birthDateEl.hidden = true;
     const email = emailEl.value.trim();
     const password = passwordEl.value;
 
