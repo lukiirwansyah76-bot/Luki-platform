@@ -579,6 +579,21 @@ body.luki-video-home .luki-search-panel p{
  body.luki-video-home #videoFeed article.video .reel-info .actions{right:7px!important;bottom:12px!important;gap:6px!important;}
  body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{top:80px!important;right:9px!important;min-width:104px!important;height:46px!important;min-height:46px!important;font-size:16px!important;}
 }
+
+/* SOUND CONTROL — tombol berada langsung di kartu, di atas layer video */
+#videoFeed article.video>.luki-sound-toggle{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ position:absolute!important;top:82px!important;right:12px!important;left:auto!important;bottom:auto!important;
+ z-index:9999!important;visibility:visible!important;opacity:1!important;
+ min-width:116px!important;width:auto!important;height:50px!important;min-height:50px!important;
+ padding:8px 13px!important;border:2px solid #fff!important;border-radius:25px!important;
+ background:rgba(5,10,18,.97)!important;color:#fff!important;
+ font-size:17px!important;font-weight:900!important;line-height:1.1!important;
+ box-shadow:0 3px 14px rgba(0,0,0,.65)!important;pointer-events:auto!important;
+}
+@media(max-width:390px){
+ #videoFeed article.video>.luki-sound-toggle{top:80px!important;right:9px!important;min-width:108px!important;height:48px!important;min-height:48px!important;font-size:16px!important;}
+}
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -939,7 +954,7 @@ function createStoredVideoCard(record){
   soundButton.setAttribute('aria-label',video.muted?'Nyalakan suara video':'Matikan suara video');
   if(!video.muted) video.play().catch(()=>{});
  };
- reel.appendChild(soundButton);
+ card.appendChild(soundButton);
 
  if('IntersectionObserver' in window){
   if(!window.lukiVideoObserver){
