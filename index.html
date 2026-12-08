@@ -434,7 +434,7 @@ footer a{font-size:13px}
  <input type="file" id="videoFile" accept="video/*">
  <video id="preview" controls></video>
  <p id="uploadStatus" class="muted">Belum ada video dipilih.</p>
- <button onclick="publishVideo()">Tambah ke Feed Demo</button>
+ <button id="publishVideoButton" onclick="publishVideo()" disabled>Publikasikan Video</button>
 </section>
 </main>
 <footer>
@@ -537,10 +537,11 @@ function createStoredVideoCard(record){
  const card=document.createElement('article');
  card.className='video';
  card.dataset.videoId=record.id;
+ card.dataset.ownerId=record.user_id||'';
 
  const deleteButton=document.createElement('button');
  deleteButton.textContent='🗑 Hapus Video';
- if(record.user_id && record.user_id!==window.lukiCurrentUserId) deleteButton.hidden=true;
+ deleteButton.hidden=!window.lukiCurrentUserId || !record.user_id || record.user_id!==window.lukiCurrentUserId;
  deleteButton.style.margin='8px';
  deleteButton.onclick=function(){deleteUploadedVideo(this);};
  card.appendChild(deleteButton);
@@ -649,6 +650,15 @@ async function loadLukiPublicVideos(){
  }catch(error){
   console.error('LUKI public feed:',error);
  }
+}
+
+function syncVideoDeleteControls(){
+ document.querySelectorAll('#videoFeed article.video').forEach(card=>{
+  const button=card.querySelector('button');
+  if(button && button.textContent.includes('Hapus Video')){
+   button.hidden=!window.lukiCurrentUserId || !card.dataset.ownerId || card.dataset.ownerId!==window.lukiCurrentUserId;
+  }
+ });
 }
 
 function getVideoState(card){
@@ -1329,6 +1339,8 @@ restoreCommunityFollows();
   window.lukiSupabase = client;
 
   function showUser(user) {
+    const publishButton=document.getElementById('publishVideoButton');
+    if(publishButton) publishButton.disabled=!user;
     if (user) {
       status('Login sebagai: ' + user.email);
       nameEl.hidden = true;
@@ -1422,6 +1434,7 @@ restoreCommunityFollows();
   client.auth.onAuthStateChange(function (_event, session) {
     showUser(session ? session.user : null);
     window.lukiCurrentUserId=session ? session.user.id : null;
+    syncVideoDeleteControls();
     loadLukiPublicVideos();
   });
 
@@ -1432,6 +1445,7 @@ restoreCommunityFollows();
     }
     showUser(result.data.session ? result.data.session.user : null);
     window.lukiCurrentUserId=result.data.session ? result.data.session.user.id : null;
+    syncVideoDeleteControls();
     loadLukiPublicVideos();
   });
 })();
