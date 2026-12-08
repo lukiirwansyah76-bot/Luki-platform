@@ -565,6 +565,75 @@ body.luki-video-home .luki-search-panel p{
 
 
 
+/* LUKI MOBILE FEED LAYOUT — rapikan area pencarian dan setiap video tanpa mengubah fitur */
+@media(max-width:759px){
+ body.luki-video-home main{
+  display:flex!important;flex-direction:column!important;
+  height:calc(100dvh - 68px)!important;min-height:0!important;
+ }
+ body.luki-video-home main>#feed{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  width:100%!important;height:100%!important;min-height:0!important;
+  margin:0!important;padding:0!important;overflow:hidden!important;
+ }
+ body.luki-video-home #feed>.luki-search-panel{
+  position:relative!important;flex:0 0 auto!important;
+  width:auto!important;margin:7px 10px 8px!important;
+  padding:8px 10px!important;min-height:0!important;
+ }
+ body.luki-video-home #feed>.luki-search-panel #lukiVideoSearchStatus{display:none!important;}
+ body.luki-video-home #videoFeed{
+  position:relative!important;display:flex!important;flex:1 1 0!important;
+  flex-direction:column!important;width:100%!important;height:auto!important;
+  min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+ }
+ body.luki-video-home #videoFeed article.video{
+  position:relative!important;display:block!important;flex:0 0 100%!important;
+  width:100%!important;height:100%!important;min-height:100%!important;
+  max-height:none!important;margin:0!important;padding:0!important;overflow:hidden!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  overflow:hidden!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  position:absolute!important;top:14px!important;right:14px!important;bottom:auto!important;left:auto!important;
+  z-index:60!important;visibility:visible!important;opacity:1!important;
+  min-width:108px!important;width:auto!important;height:48px!important;min-height:48px!important;
+  padding:8px 13px!important;border:2px solid #fff!important;border-radius:24px!important;
+  background:rgba(5,10,18,.96)!important;color:#fff!important;
+  font-size:17px!important;font-weight:900!important;line-height:1.1!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.55)!important;pointer-events:auto!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  padding:0!important;background:transparent!important;pointer-events:none!important;
+ }
+ body.luki-video-home #videoFeed article.video .luki-video-description{
+  position:absolute!important;left:12px!important;right:104px!important;bottom:16px!important;
+  max-height:43%!important;overflow-y:auto!important;z-index:25!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info .actions{
+  position:absolute!important;top:auto!important;right:10px!important;bottom:16px!important;left:auto!important;
+  z-index:45!important;display:flex!important;flex-direction:column!important;
+  align-items:center!important;gap:8px!important;margin:0!important;transform:none!important;
+ }
+ body.luki-video-home #videoFeed article.video .video-comments{
+  position:absolute!important;top:14px!important;left:12px!important;right:132px!important;bottom:auto!important;
+  z-index:35!important;max-height:18%!important;overflow-y:auto!important;
+ }
+}
+@media(max-width:390px){
+ body.luki-video-home #videoFeed article.video .luki-video-description{left:9px!important;right:94px!important;bottom:12px!important;}
+ body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{top:12px!important;right:9px!important;}
+ body.luki-video-home #videoFeed article.video .reel-info .actions{right:7px!important;bottom:12px!important;gap:7px!important;}
+ body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{width:68px!important;min-width:68px!important;height:60px!important;min-height:60px!important;}
+ body.luki-video-home #videoFeed article.video .reel-info .actions .luki-action-icon{font-size:27px!important;}
+}
+
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
