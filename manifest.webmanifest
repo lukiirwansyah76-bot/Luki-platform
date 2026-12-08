@@ -1,0 +1,20 @@
+{
+  "id": "/Luki-platform/",
+  "name": "BHA-BHAN",
+  "short_name": "BHA-BHAN",
+  "description": "Platform video dan komunitas kreator BHA-BHAN.",
+  "start_url": "/Luki-platform/",
+  "scope": "/Luki-platform/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#101318",
+  "theme_color": "#101318",
+  "icons": [
+    {
+      "src": "/Luki-platform/icons/bha-bhan.svg",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
