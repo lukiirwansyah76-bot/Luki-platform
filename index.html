@@ -402,28 +402,7 @@ footer a{font-size:13px}
 <section id="feed">
  <h2>Short Video Feed</h2>
  <div class="feed" id="videoFeed">
-  <article class="video">
-   <div class="reel"><div class="placeholder">▶</div></div>
-   <div class="reel-info">
-    <strong>Welcome to LUKI Creator</strong>
-    <p class="muted">Technology · LUKI Community</p>
-    <div class="actions">
-     <button onclick="likeVideo(this)">♡ Like</button>
-     <button class="secondary" onclick="commentVideo()">Comment</button>
-    </div>
-   </div>
-  </article>
-  <article class="video">
-   <div class="reel"><div class="placeholder">◈</div></div>
-   <div class="reel-info">
-    <strong>Discover Web3 Vision</strong>
-    <p class="muted">Web3 · Digital Future</p>
-    <div class="actions">
-     <button onclick="likeVideo(this)">♡ Like</button>
-     <button class="secondary" onclick="commentVideo()">Comment</button>
-    </div>
-   </div>
-  </article>
+  <p class="muted" id="videoFeedStatus">Memuat video komunitas...</p>
  </div>
 </section>
 
@@ -554,6 +533,14 @@ function createStoredVideoCard(record){
  video.src=record.videoUrl || (record.blob ? URL.createObjectURL(record.blob) : '');
  if(record.storagePath) card.dataset.storagePath=record.storagePath;
  video.controls=true;
+ video.playsInline=true;
+ video.preload='metadata';
+ video.addEventListener('error',()=>{
+  const failed=document.createElement('p');
+  failed.className='muted';
+  failed.textContent='File video tidak dapat diputar. Periksa file di Supabase Storage.';
+  if(!reel.querySelector('.video-load-error')){failed.className='muted video-load-error';reel.appendChild(failed);}
+ });
  reel.appendChild(video);
 
  const info=document.createElement('div');
@@ -627,37 +614,50 @@ async function restoreUploadedVideos(){
 async function loadLukiPublicVideos(){
  const client=window.lukiSupabase;
  const feed=document.getElementById('videoFeed');
+ const feedStatus=document.getElementById('videoFeedStatus');
  if(!client || !feed) return;
+ if(feedStatus) feedStatus.textContent='Mengambil video dari Supabase...';
  try{
-  // User ID is populated from the Supabase session callbacks below.
-  // Avoid calling another auth method from inside onAuthStateChange.
   const result=await client.from('luki_videos')
    .select('id,user_id,title,caption,storage_path,visibility,created_at')
    .eq('visibility','public')
    .order('created_at',{ascending:false});
   if(result.error) throw result.error;
 
-  for(const item of (result.data||[]).reverse()){
+  // Feed hanya menampilkan video sungguhan dari cloud, bukan kartu contoh.
+  feed.querySelectorAll('article.video').forEach(card=>{
+   if(!card.dataset.videoId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(card.dataset.videoId)){
+    card.remove();
+   }
+  });
+
+  const rows=result.data||[];
+  for(const item of rows.slice().reverse()){
    const exists=Array.from(feed.querySelectorAll('article.video'))
     .some(card=>card.dataset.videoId===String(item.id));
    if(exists) continue;
 
-   const publicFile=client.storage.from('luki-videos')
-    .getPublicUrl(item.storage_path);
+   const publicFile=client.storage.from('luki-videos').getPublicUrl(item.storage_path);
    const record={
     id:item.id,user_id:item.user_id,title:item.title,caption:item.caption||'',
     fileName:item.title,storagePath:item.storage_path,
     videoUrl:publicFile.data.publicUrl,
     createdAt:Date.parse(item.created_at)||Date.now()
    };
-   const card=createStoredVideoCard(record);
-   feed.prepend(card);
+   feed.prepend(createStoredVideoCard(record));
   }
+
+  if(feedStatus){
+   feedStatus.textContent=rows.length
+    ? rows.length+' video tersedia dari komunitas.'
+    : 'Belum ada video yang dipublikasikan. Upload video pertama melalui Creator Upload.';
+  }
+  syncVideoDeleteControls();
  }catch(error){
   console.error('LUKI public feed:',error);
+  if(feedStatus) feedStatus.textContent='Gagal memuat video cloud: '+(error.message||'Periksa koneksi Supabase.');
  }
 }
-
 function syncVideoDeleteControls(){
  document.querySelectorAll('#videoFeed article.video').forEach(card=>{
   const button=card.querySelector('button');
