@@ -752,7 +752,7 @@ async function renderVideoComments(card){
   });
  }catch(error){
   console.error('LUKI interactions load:',error);
-  box.textContent='Interaksi cloud belum siap. Jalankan migrasi Supabase terlebih dahulu.';
+  box.textContent='Interaksi gagal dimuat: '+(error&&error.message?error.message:'Kesalahan tidak diketahui')+'.';
  }
 }
 
