@@ -623,8 +623,7 @@ async function loadLukiPublicVideos(){
  if(!client || !feed) return;
  try{
   const auth=await client.auth.getUser();
-  if(auth.error || !auth.data.user) return;
-  window.lukiCurrentUserId=auth.data.user.id;
+  window.lukiCurrentUserId=(!auth.error && auth.data.user) ? auth.data.user.id : null;
 
   const result=await client.from('luki_videos')
    .select('id,user_id,title,caption,storage_path,visibility,created_at')
@@ -1423,7 +1422,7 @@ restoreCommunityFollows();
   client.auth.onAuthStateChange(function (_event, session) {
     showUser(session ? session.user : null);
     window.lukiCurrentUserId=session ? session.user.id : null;
-    if(session) loadLukiPublicVideos();
+    loadLukiPublicVideos();
   });
 
   client.auth.getSession().then(function (result) {
@@ -1433,7 +1432,7 @@ restoreCommunityFollows();
     }
     showUser(result.data.session ? result.data.session.user : null);
     window.lukiCurrentUserId=result.data.session ? result.data.session.user.id : null;
-    if(result.data.session) loadLukiPublicVideos();
+    loadLukiPublicVideos();
   });
 })();
 </script>
