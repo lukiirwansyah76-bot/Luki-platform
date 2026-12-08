@@ -424,7 +424,7 @@ body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
 
 #videoFeed article.video .video-comments strong{display:block;font-size:18px;}
 #videoFeed article.video .video-comments p{margin:5px 0;font-size:16px;line-height:1.35;}
-#videoFeed article.video .reel .luki-sound-toggle{display:flex;align-items:center;justify-content:center;position:absolute;top:82px;right:12px;left:auto;bottom:auto;z-index:60;visibility:visible;opacity:1;min-width:108px;min-height:48px;padding:9px 13px;border:2px solid #fff;border-radius:24px;background:rgba(5,10,18,.96);color:#fff;font-size:17px;font-weight:900;line-height:1.1;pointer-events:auto;}
+#videoFeed article.video>.luki-sound-toggle{display:flex;align-items:center;justify-content:center;position:absolute;top:82px;right:12px;left:auto;bottom:auto;z-index:60;visibility:visible;opacity:1;min-width:108px;min-height:48px;padding:9px 13px;border:2px solid #fff;border-radius:24px;background:rgba(5,10,18,.96);color:#fff;font-size:17px;font-weight:900;line-height:1.1;pointer-events:auto;}
 @media(max-width:390px){
  #videoFeed article.video .luki-video-description{left:9px;right:91px;bottom:15px;max-height:43%;padding:12px 10px;}
  #videoFeed article.video .luki-video-title{font-size:24px;}
@@ -532,7 +532,7 @@ body.luki-video-home .luki-search-panel p{
 /* LUKI FIX — volume selalu terlihat, tombol sosial turun sedikit */
 @media(max-width:759px){
  body.luki-video-home #videoFeed article.video .reel{position:absolute!important;inset:0!important;overflow:hidden!important;}
- body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{
+ body.luki-video-home #videoFeed article.video>.luki-sound-toggle{
   display:flex!important;align-items:center!important;justify-content:center!important;
   position:absolute!important;top:86px!important;right:12px!important;left:auto!important;bottom:auto!important;
   z-index:50!important;visibility:visible!important;opacity:1!important;
@@ -550,7 +550,7 @@ body.luki-video-home .luki-search-panel p{
  
 }
 @media(max-width:390px){
- body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{
+ body.luki-video-home #videoFeed article.video>.luki-sound-toggle{
   top:84px!important;right:9px!important;min-width:106px!important;height:46px!important;min-height:46px!important;font-size:16px!important;
  }
  body.luki-video-home #videoFeed article.video .reel-info .actions{top:auto!important;bottom:24px!important;right:4px!important;transform:none!important;}
@@ -565,12 +565,12 @@ body.luki-video-home .luki-search-panel p{
  body.luki-video-home #videoFeed article.video .reel-info{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;padding:0!important;background:transparent!important;pointer-events:none!important;}
  body.luki-video-home #videoFeed article.video .luki-video-description{position:absolute!important;left:12px!important;right:104px!important;bottom:16px!important;z-index:25!important;max-height:42%!important;overflow-y:auto!important;}
  body.luki-video-home #videoFeed article.video .reel-info .actions{position:absolute!important;top:auto!important;right:10px!important;bottom:18px!important;left:auto!important;z-index:55!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:7px!important;margin:0!important;transform:none!important;pointer-events:auto!important;}
- body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{display:flex!important;position:absolute!important;top:82px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:65!important;visibility:visible!important;opacity:1!important;min-width:108px!important;height:48px!important;min-height:48px!important;padding:8px 12px!important;background:rgba(5,10,18,.96)!important;color:#fff!important;border:2px solid #fff!important;border-radius:24px!important;font-size:17px!important;font-weight:900!important;pointer-events:auto!important;}
+ body.luki-video-home #videoFeed article.video>.luki-sound-toggle{display:flex!important;position:absolute!important;top:82px!important;right:12px!important;left:auto!important;bottom:auto!important;z-index:65!important;visibility:visible!important;opacity:1!important;min-width:108px!important;height:48px!important;min-height:48px!important;padding:8px 12px!important;background:rgba(5,10,18,.96)!important;color:#fff!important;border:2px solid #fff!important;border-radius:24px!important;font-size:17px!important;font-weight:900!important;pointer-events:auto!important;}
 }
 @media(max-width:390px){
  body.luki-video-home #videoFeed article.video .luki-video-description{left:9px!important;right:92px!important;bottom:12px!important;}
  body.luki-video-home #videoFeed article.video .reel-info .actions{right:7px!important;bottom:12px!important;gap:6px!important;}
- body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{top:80px!important;right:9px!important;min-width:104px!important;height:46px!important;min-height:46px!important;font-size:16px!important;}
+ body.luki-video-home #videoFeed article.video>.luki-sound-toggle{top:80px!important;right:9px!important;min-width:104px!important;height:46px!important;min-height:46px!important;font-size:16px!important;}
 }
 
 /* SOUND CONTROL — tombol berada langsung di kartu, di atas layer video */
@@ -661,7 +661,7 @@ body.luki-video-home #lukiVideoSearchStatus{display:none!important;}
 
 
 /* BHA-BHAN NAV: dashboard selalu satu sentuhan dari layar utama */
-footer.bha-bottom-nav{z-index:100;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:center;gap:2px;min-height:68px;padding:7px 3px calc(7px + env(safe-area-inset-bottom));}
+footer.bha-bottom-nav{z-index:100;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:2px;min-height:68px;padding:7px 3px calc(7px + env(safe-area-inset-bottom));}
 footer.bha-bottom-nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:50px;padding:4px 1px;border-radius:11px;color:#c9cbd4;font-size:11px;font-weight:700;white-space:nowrap;}
 footer.bha-bottom-nav a span{font-size:21px;line-height:1.05;}
 footer.bha-bottom-nav a small{font-size:10px;line-height:1.1;}
