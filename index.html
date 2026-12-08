@@ -689,7 +689,7 @@ body.luki-section-mode main>section#feed.luki-active-section{display:block!impor
 .bha-profile-stats .stat strong{display:block;color:#fff;font-size:21px;}
 .bha-profile-stats .stat span{font-size:12px;color:#aab8c8;}
 .bha-profile-actions{display:flex;gap:9px;margin:12px 0 18px;}
-.bha-profile-actions button{flex:1;min-height:42px;}
+ .bha-profile-actions button{flex:1;min-width:0;min-height:42px;padding:9px 6px;font-size:12px;}
 .bha-profile-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-bottom:1px solid #344253;margin:18px -14px 0;}
 .bha-profile-tabs button{border-radius:0;background:transparent;color:#aeb9c7;padding:13px 2px;border-bottom:2px solid transparent;font-size:12px;}
 .bha-profile-tabs button.active{color:#39dcff;border-bottom-color:#39dcff;}
@@ -758,7 +758,7 @@ body.luki-section-mode main>section#feed.luki-active-section{display:block!impor
   <div class="stat"><strong id="followerCount">0</strong><span>Followers</span></div>
   <div class="stat"><strong id="followingCount">0</strong><span>Following</span></div>
  </div>
- <div class="bha-profile-actions"><button id="followButton" onclick="toggleFollow()">＋ Follow</button><button class="secondary" onclick="openSection('creatorDashboard')">Creator Dashboard</button></div>
+ <div class="bha-profile-actions"><button id="followButton" onclick="toggleFollow()">＋ Follow</button><button class="secondary" onclick="openSection('creatorDashboard')">Dashboard</button><button class="secondary" onclick="openSection('lukiAuth')">Akun</button></div>
  <div class="bha-profile-tabs" role="tablist">
   <button class="active" data-profile-tab="videos" onclick="switchProfileTab('videos',this)">▦ Video</button>
   <button data-profile-tab="reposts" onclick="switchProfileTab('reposts',this)">⟳ Repost</button>
