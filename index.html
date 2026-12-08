@@ -962,7 +962,12 @@ function createStoredVideoCard(record){
    window.lukiVideoObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
      const media=entry.target;
-     if(entry.isIntersecting && entry.intersectionRatio>=0.65 && !document.hidden){
+     const card=media.closest('article.video');
+     const commentsPanel=card&&card.querySelector('.video-comments');
+     const isActive=entry.isIntersecting && entry.intersectionRatio>=0.65;
+     // Komentar hanya tampil pada kartu yang sedang aktif di layar.
+     if(commentsPanel) commentsPanel.style.display=isActive?'':'none';
+     if(isActive && !document.hidden){
       // Hanya satu video yang boleh berjalan agar audio dan pemakaian data terkendali.
       document.querySelectorAll('#videoFeed article.video video').forEach(other=>{
        if(other!==media)other.pause();
