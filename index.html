@@ -644,6 +644,12 @@ body.luki-video-home .luki-search-panel{margin:8px 12px 10px;}
 body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
 @media(max-width:380px){#lukiVideoSearch{font-size:14px}.luki-search-panel{padding:8px}}
 
+
+/* LUKI LIVE ROOM UI */
+.luki-live-panel{border:1px solid #55417d;background:linear-gradient(160deg,#211b35,#151923)}
+.luki-live-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.luki-live-head h2{margin:9px 0 2px}.luki-live-pill{display:inline-block;background:#b91c45;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:bold}.luki-live-viewers{font-size:12px;color:#ddd;background:#292d3b;padding:8px 10px;border-radius:20px;white-space:nowrap}
+.luki-live-stage{position:relative;width:100%;aspect-ratio:9/14;max-height:65dvh;min-height:260px;background:#050608;border-radius:14px;overflow:hidden;margin:14px 0}.luki-live-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050608}.luki-live-stage #lukiLiveLocal{display:none;transform:scaleX(-1)}.luki-live-stage #lukiLiveRemote{display:none}.luki-live-stage #lukiLivePlaceholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:44px;color:#c4b5fd;gap:12px}.luki-live-stage #lukiLivePlaceholder span{font-size:14px;color:#ddd}.luki-live-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.luki-live-controls button{flex:1 1 42%;min-height:46px}.luki-live-chat{padding:12px;background:#111521;border:1px solid #34384a;border-radius:12px}.luki-live-chat #lukiLiveMessages{max-height:180px;overflow:auto;margin:10px 0}.luki-live-chat #lukiLiveMessages p{font-size:13px;margin:7px 0;overflow-wrap:anywhere}.luki-live-chat-row{display:flex;gap:8px;align-items:center}.luki-live-chat-row input{margin:0;min-width:0}.luki-live-chat-row button{flex:0 0 auto}.luki-live-panel button:disabled{opacity:.45;cursor:not-allowed}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -800,6 +806,27 @@ body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
  <div class="feed" id="videoFeed">
   <p class="muted" id="videoFeedStatus">Memuat video komunitas...</p>
  </div>
+</section>
+
+
+<section id="live" class="panel luki-live-panel">
+ <div class="luki-live-head"><div><span class="luki-live-pill">● LIVE</span><h2>LIVE ROOM</h2><p class="muted">Siaran langsung komunitas LUKI</p></div><span id="lukiLiveViewers" class="luki-live-viewers">0 penonton</span></div>
+ <div class="luki-live-stage">
+  <video id="lukiLiveLocal" autoplay playsinline muted></video>
+  <video id="lukiLiveRemote" autoplay playsinline></video>
+  <div id="lukiLivePlaceholder">📡<br><span>Belum ada siaran aktif</span></div>
+ </div>
+ <p id="lukiLiveStatus" class="muted" role="status">Login diperlukan untuk memulai LIVE atau bergabung sebagai penonton.</p>
+ <div class="luki-live-controls">
+  <button id="lukiLiveStart" type="button">🔴 Mulai LIVE</button>
+  <button id="lukiLiveJoin" type="button" class="secondary">▶ Tonton LIVE</button>
+  <button id="lukiLiveMic" type="button" class="secondary" disabled>🎙 Matikan Mic</button>
+  <button id="lukiLiveStop" type="button" class="secondary" disabled>⏹ Akhiri / Keluar</button>
+ </div>
+ <div class="luki-live-chat"><strong>💬 Chat LIVE</strong><div id="lukiLiveMessages" aria-live="polite"><p class="muted">Belum ada pesan.</p></div>
+  <div class="luki-live-chat-row"><input id="lukiLiveChatInput" maxlength="300" placeholder="Tulis komentar LIVE..." aria-label="Komentar LIVE"><button id="lukiLiveChatSend" type="button">Kirim</button></div>
+ </div>
+ <p class="muted">Catatan: LIVE beta memakai koneksi WebRTC langsung. Izinkan kamera/mikrofon saat siaran; koneksi penonton dapat berbeda tergantung jaringan.</p>
 </section>
 
 <section id="upload" class="panel">
@@ -1171,7 +1198,7 @@ function openVideoProfile(){
  if(!section)return;
  document.body.classList.remove('luki-video-home');
  document.body.classList.add('luki-section-mode');
- const sections=['home','lukiAuth','creator','creatorCommunity','lukiActivityCenter','creatorDashboard','feed','upload'];
+ const sections=['home','lukiAuth','creator','creatorCommunity','lukiActivityCenter','creatorDashboard','feed','upload','live'];
  sections.forEach(name=>{
   const el=document.getElementById(name);
   if(el)el.classList.toggle('luki-active-section',name==='creator');
@@ -2046,6 +2073,50 @@ restoreCommunityFollows();
   });
 })();
 
+
+
+/* LUKI LIVE BETA — Supabase Realtime Broadcast + WebRTC */
+(function initLukiLive(){
+ const $=id=>document.getElementById(id);
+ const startBtn=$('lukiLiveStart'),joinBtn=$('lukiLiveJoin'),stopBtn=$('lukiLiveStop'),micBtn=$('lukiLiveMic');
+ if(!startBtn||startBtn.dataset.ready)return;startBtn.dataset.ready='1';
+ const state={channel:null,stream:null,role:null,peer:null,peers:new Map(),id:(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random()),hostId:null,muted:false,viewerCount:0,joined:false};
+ const status=msg=>{const el=$('lukiLiveStatus');if(el)el.textContent=msg;};
+ const send=async(event,payload)=>{if(!state.channel)throw new Error('Ruang LIVE belum terhubung.');return state.channel.send({type:'broadcast',event,payload:Object.assign({from:state.id},payload||{})});};
+ const validUser=async()=>{const c=window.lukiSupabase;if(!c)throw new Error('Supabase belum terhubung.');const r=await c.auth.getUser();if(r.error)throw r.error;if(!r.data.user)throw new Error('Login terlebih dahulu untuk menggunakan LIVE.');return r.data.user;};
+ const addMessage=(name,msg)=>{const box=$('lukiLiveMessages');if(!box)return;const empty=box.querySelector('.muted');if(empty)empty.remove();const p=document.createElement('p');const b=document.createElement('strong');b.textContent=(name||'Pengguna')+': ';p.append(b,document.createTextNode(msg));box.appendChild(p);box.scrollTop=box.scrollHeight;};
+ const setStage=mode=>{const local=$('lukiLiveLocal'),remote=$('lukiLiveRemote'),ph=$('lukiLivePlaceholder');local.style.display=mode==='host'?'block':'none';remote.style.display=mode==='viewer'?'block':'none';ph.style.display=mode==='idle'?'grid':'none';};
+ const setControls=(active,role)=>{startBtn.disabled=active;joinBtn.disabled=active;stopBtn.disabled=!active;micBtn.disabled=role!=='host';};
+ const makePeer=(target,initiator)=>{const pc=new RTCPeerConnection({iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]});
+  pc.onicecandidate=e=>{if(e.candidate)send('luki-live-ice',{target,candidate:e.candidate.toJSON()}).catch(()=>{});};
+  pc.onconnectionstatechange=()=>{if(['failed','disconnected','closed'].includes(pc.connectionState)&&state.role==='host'){state.peers.delete(target);updateViewers();}};
+  if(initiator&&state.stream)state.stream.getTracks().forEach(track=>pc.addTrack(track,state.stream));
+  return pc;
+ };
+ const updateViewers=()=>{state.viewerCount=state.peers.size;const el=$('lukiLiveViewers');if(el)el.textContent=state.viewerCount+' penonton';};
+ const handleJoin=async p=>{if(state.role!=='host'||!p.from||p.from===state.id)return;try{const old=state.peers.get(p.from);if(old)old.close();const pc=makePeer(p.from,true);state.peers.set(p.from,pc);updateViewers();const offer=await pc.createOffer();await pc.setLocalDescription(offer);await send('luki-live-offer',{target:p.from,description:pc.localDescription.toJSON()});}catch(e){console.error('LIVE offer',e);status('Gagal menghubungkan penonton: '+e.message);}};
+ const handleOffer=async p=>{if(state.role!=='viewer'||p.target!==state.id)return;try{if(state.peer)state.peer.close();const pc=makePeer(p.from,false);state.peer=pc;await pc.setRemoteDescription(p.description);const answer=await pc.createAnswer();await pc.setLocalDescription(answer);await send('luki-live-answer',{target:p.from,description:pc.localDescription.toJSON()});}catch(e){status('Koneksi siaran gagal: '+e.message);}};
+ const handleAnswer=async p=>{if(state.role!=='host'||p.target!==state.id)return;const pc=state.peers.get(p.from);if(pc)try{await pc.setRemoteDescription(p.description);}catch(e){console.warn(e);}};
+ const handleIce=async p=>{if(p.target!==state.id||!p.candidate)return;const pc=state.role==='host'?state.peers.get(p.from):state.peer;if(pc)try{await pc.addIceCandidate(p.candidate);}catch(e){console.warn('ICE',e);}};
+ const connectChannel=async role=>{const c=window.lukiSupabase;if(!c)throw new Error('Supabase belum terhubung.');state.channel=c.channel('luki-live-room',{config:{broadcast:{self:false,ack:true},presence:{key:state.id}}});
+  state.channel.on('broadcast',{event:'luki-live-join'},({payload})=>handleJoin(payload));
+  state.channel.on('broadcast',{event:'luki-live-offer'},({payload})=>handleOffer(payload));
+  state.channel.on('broadcast',{event:'luki-live-answer'},({payload})=>handleAnswer(payload));
+  state.channel.on('broadcast',{event:'luki-live-ice'},({payload})=>handleIce(payload));
+  state.channel.on('broadcast',{event:'luki-live-chat'},({payload})=>{if(payload&&payload.from!==state.id)addMessage(payload.name,payload.message);});
+  state.channel.on('broadcast',{event:'luki-live-end'},({payload})=>{if(state.role==='viewer'&&payload.from===state.hostId){status('Siaran telah diakhiri oleh kreator.');cleanup(false);}});
+  state.channel.on('broadcast',{event:'luki-live-count'},({payload})=>{if(state.role==='viewer'&&payload.from===state.hostId){const el=$('lukiLiveViewers');if(el)el.textContent=(payload.count||0)+' penonton';}});
+  await new Promise((resolve,reject)=>{let done=false;const timer=setTimeout(()=>{if(!done){done=true;reject(new Error('Waktu koneksi LIVE habis.'));}},12000);state.channel.subscribe(async statusName=>{if(statusName==='SUBSCRIBED'&&!done){done=true;clearTimeout(timer);try{await state.channel.track({role,id:state.id,online_at:new Date().toISOString()});resolve();}catch(e){reject(e);}}else if(statusName==='CHANNEL_ERROR'||statusName==='TIMED_OUT'){if(!done){done=true;clearTimeout(timer);reject(new Error('Realtime Supabase tidak dapat diakses. Periksa pengaturan Realtime.'));}}});});
+ };
+ const cleanup=async(notify=true)=>{if(notify&&state.role==='host')await send('luki-live-end',{}).catch(()=>{});if(state.role==='host'){for(const pc of state.peers.values())pc.close();state.peers.clear();}if(state.peer){state.peer.close();state.peer=null;}if(state.stream){state.stream.getTracks().forEach(t=>t.stop());state.stream=null;}if(state.channel){const ch=state.channel;state.channel=null;try{await ch.unsubscribe();}catch(e){}}state.role=null;state.hostId=null;state.joined=false;setStage('idle');setControls(false,null);updateViewers();status('LIVE selesai. Anda dapat memulai atau menonton siaran lain.');};
+ startBtn.addEventListener('click',async()=>{try{await validUser();if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)throw new Error('Browser tidak mendukung akses kamera/mikrofon. Buka melalui HTTPS.');status('Meminta izin kamera dan mikrofon...');state.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:true});$('lukiLiveLocal').srcObject=state.stream;setStage('host');state.role='host';await connectChannel('host');setControls(true,'host');status('Anda sedang LIVE! Penonton dapat menekan Tonton LIVE. Jangan tutup halaman selama siaran.');}catch(e){console.error('LIVE start',e);status('Tidak dapat memulai LIVE: '+e.message);await cleanup(false);}});
+ joinBtn.addEventListener('click',async()=>{try{await validUser();state.role='viewer';state.hostId='luki-live-host';status('Mencari siaran LIVE dan menghubungkan...');await connectChannel('viewer');setControls(true,'viewer');await send('luki-live-join',{});state.joined=true;setStage('viewer');status('Meminta koneksi ke kreator... Jika tidak tersambung, coba bergabung lagi.');}catch(e){console.error('LIVE join',e);status('Tidak dapat bergabung: '+e.message);await cleanup(false);}});
+ stopBtn.addEventListener('click',()=>cleanup(true));
+ micBtn.addEventListener('click',()=>{if(!state.stream)return;state.muted=!state.muted;state.stream.getAudioTracks().forEach(t=>t.enabled=!state.muted);micBtn.textContent=state.muted?'🔇 Nyalakan Mic':'🎙 Matikan Mic';});
+ $('lukiLiveChatSend').addEventListener('click',async()=>{const input=$('lukiLiveChatInput'),message=input.value.trim();if(!message)return;if(!state.channel){status('Gabung LIVE terlebih dahulu untuk mengirim chat.');return;}try{const user=await validUser();const name=user.user_metadata?.username||user.email?.split('@')[0]||'Kreator';await send('luki-live-chat',{name,message:message.slice(0,300)});addMessage('Saya',message.slice(0,300));input.value='';}catch(e){status(e.message);}});
+ $('lukiLiveChatInput').addEventListener('keydown',e=>{if(e.key==='Enter')$('lukiLiveChatSend').click();});
+ window.addEventListener('beforeunload',()=>{if(state.stream)state.stream.getTracks().forEach(t=>t.stop());if(state.channel)state.channel.unsubscribe();});
+})();
 
 /* LUKI VIDEO SEARCH ENGINE */
 function applyLukiVideoSearch(){
