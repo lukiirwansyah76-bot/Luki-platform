@@ -399,6 +399,41 @@ body.luki-section-mode>header{display:flex;}
 body.luki-section-mode>nav{display:flex;}
 body.luki-section-mode footer{z-index:20;}
 
+
+/* FINAL MOBILE ALIGNMENT: center the feed on the actual viewport */
+html,body{width:100%;max-width:100%;overflow-x:hidden;}
+body.luki-video-home main{position:relative;left:0;width:100%;max-width:100%;margin:0;padding:0;transform:none;}
+body.luki-video-home main>#feed{
+ position:relative;
+ left:50%;
+ width:100vw;
+ max-width:100vw;
+ margin:0;
+ padding:0;
+ transform:translateX(-50%);
+}
+body.luki-video-home #videoFeed{
+ display:flex;
+ flex-direction:column;
+ width:100%;
+ max-width:100%;
+ margin:0;
+ padding:0;
+}
+body.luki-video-home #videoFeed article.video{
+ position:relative;
+ display:block;
+ flex:0 0 100%;
+ width:100%;
+ max-width:100%;
+ margin:0;
+ padding:0;
+}
+body.luki-video-home #videoFeed article.video .reel video{object-fit:cover;}
+@media(min-width:760px){
+ body.luki-video-home main>#feed{width:min(100vw,460px);max-width:460px;}
+}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
