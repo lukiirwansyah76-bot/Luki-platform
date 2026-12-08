@@ -1943,7 +1943,7 @@ restoreCommunityFollows();
   document.body.classList.add('luki-section-mode');
   sections.forEach(name=>{
    const el=document.getElementById(name);
-   if(el)el.classList.toggle('luki-active-section',name===id || (id==='creator'&&name==='lukiAuth') || (id==='upload'&&name==='lukiAuth'));
+   if(el)el.classList.toggle('luki-active-section',name===id || (id==='upload'&&name==='lukiAuth'));
   });
   target.scrollIntoView({behavior:'instant',block:'start'});
   if(id==='feed'){
