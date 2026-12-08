@@ -608,6 +608,42 @@ body.luki-video-home .luki-search-panel p{
  line-height:1.35!important;
  pointer-events:auto!important;
 }
+
+/* BHA-BHAN ACTION RAIL RESTORE — controls stay over the video */
+#videoFeed article.video{position:relative!important;isolation:isolate!important;overflow:hidden!important;}
+#videoFeed article.video>.reel-info{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ display:block!important;margin:0!important;padding:0!important;background:transparent!important;
+ pointer-events:none!important;z-index:100!important;
+}
+#videoFeed article.video>.reel-info>.actions{
+ position:absolute!important;top:auto!important;right:12px!important;bottom:clamp(82px,12vh,150px)!important;left:auto!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;
+ width:78px!important;height:auto!important;margin:0!important;padding:0!important;gap:9px!important;
+ transform:none!important;z-index:120!important;pointer-events:auto!important;
+}
+#videoFeed article.video>.reel-info>.actions>button{
+ position:relative!important;display:flex!important;flex:0 0 auto!important;
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:70px!important;min-width:70px!important;height:62px!important;min-height:62px!important;
+ margin:0!important;padding:5px 3px!important;white-space:normal!important;
+ border:1px solid rgba(255,255,255,.75)!important;border-radius:15px!important;
+ background:rgba(8,12,18,.94)!important;color:#fff!important;z-index:121!important;
+}
+#videoFeed article.video>.reel-info>.actions .luki-action-icon{display:block!important;line-height:1!important;font-size:27px!important;}
+#videoFeed article.video>.reel-info>.actions>button.like-action.liked{background:#b51f59!important;}
+#videoFeed article.video>.reel-info>.video-comments{
+ position:absolute!important;top:145px!important;bottom:auto!important;left:12px!important;right:94px!important;
+ width:auto!important;max-height:20%!important;overflow:auto!important;z-index:115!important;
+ margin:0!important;padding:9px 11px!important;border-radius:12px!important;
+ background:rgba(0,0,0,.78)!important;color:#fff!important;pointer-events:auto!important;
+}
+@media(max-width:390px){
+ #videoFeed article.video>.reel-info>.actions{right:5px!important;bottom:clamp(78px,11vh,130px)!important;width:68px!important;gap:7px!important;}
+ #videoFeed article.video>.reel-info>.actions>button{width:64px!important;min-width:64px!important;height:58px!important;min-height:58px!important;font-size:12px!important;}
+ #videoFeed article.video>.reel-info>.video-comments{left:8px!important;right:80px!important;top:135px!important;}
+}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
