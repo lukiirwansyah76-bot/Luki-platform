@@ -1,5 +1,43 @@
 # LUKI PLATFORM
 
-A creator video platform project by LUKI DIGITAL VISION.
+**LUKI DIGITAL VISION · V1.8**
 
-Version: V0.1
+Creator video platform berbasis GitHub Pages dan Supabase.
+
+- **Website:** https://lukiirwansyah76-bot.github.io/Luki-platform/
+- **Repository:** https://github.com/lukiirwansyah76-bot/Luki-platform
+- **Brand:** LUKI DIGITAL VISION
+
+## Fitur aplikasi
+
+- Login dan pendaftaran akun melalui Supabase Auth
+- Upload video ke Supabase Storage
+- Feed video publik dengan judul, caption, dan hashtag
+- Like dan komentar yang tersimpan di database
+- Pencarian video
+- Salin dan bagikan tautan video langsung
+- Profil kreator, dashboard, dan Activity Center
+- Ruang LIVE berbasis WebRTC (beta)
+
+## Kontrak data Supabase yang dipakai aplikasi saat ini
+
+- **Storage bucket:** `luki-videos`
+- **Tabel video:** `public.luki_videos`
+  - `id`, `user_id`, `title`, `caption`, `storage_path`, `visibility`, `created_at`
+- **Tabel Like:** `public.luki_video_likes`
+- **Tabel komentar:** `public.luki_video_comments`
+- **Migrasi Like dan komentar:** `supabase/migrations/20261208_luki_video_interactions.sql`
+- **Perbaikan trigger signup:** `supabase/fix_signup_trigger.sql`
+
+Bucket video dikonfigurasi publik agar video berstatus publik dapat ditonton tanpa login. Upload dan penghapusan tetap dibatasi ke folder pemilik melalui kebijakan Storage/RLS.
+
+## Catatan skema lama
+
+`supabase/schema.sql` merupakan skema V3 terdahulu yang memakai tabel `public.videos`, `public.likes`, dan `public.comments`. Aplikasi V1.8 memakai tabel `luki_videos`, `luki_video_likes`, dan `luki_video_comments`. Jangan menjalankan skema lama sebagai pengganti database aktif tanpa meninjau dan menyesuaikannya terlebih dahulu.
+
+## Batasan yang masih diketahui
+
+- LIVE masih beta. Koneksi WebRTC saat ini mengandalkan STUN; jaringan tertentu mungkin membutuhkan TURN agar koneksi antarpengguna stabil.
+- Pengujian video lintas perangkat dan pemeriksaan kebijakan Supabase harus dilakukan pada akun/perangkat nyata.
+- Tautan berbagi hanya berlaku untuk video publik yang sudah tersimpan di cloud.
+
