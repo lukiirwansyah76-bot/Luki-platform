@@ -698,6 +698,7 @@ body.luki-video-home #videoFeed article.video .reel-info .actions{pointer-events
  <a href="#home">Beranda</a>
  <a href="#feed">Video</a>
  <a href="#upload">Upload</a>
+ <a href="#live">🔴 LIVE</a>
  <a href="#creator">Profil</a>
 </nav>
 <main>
@@ -2222,7 +2223,7 @@ function applyLukiVideoSearch(){
 /* LUKI VIDEO-FIRST APP NAVIGATION */
 (function initLukiAppNavigation(){
  document.body.classList.add('luki-video-home');
- const sections=['home','lukiAuth','creator','creatorCommunity','lukiActivityCenter','creatorDashboard','feed','upload'];
+ const sections=['home','lukiAuth','creator','creatorCommunity','lukiActivityCenter','creatorDashboard','feed','live','upload'];
  function openSection(id){
   const target=document.getElementById(id);
   if(!target)return;
