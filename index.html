@@ -673,6 +673,7 @@ body.luki-video-home main{height:calc(100dvh - 68px);}
 
 /* BHA-BHAN PROFILE & REAL SCREEN NAV V1.9 */
 body.luki-section-mode{padding-bottom:82px;overflow-x:hidden;}
+body.luki-section-mode>header,body.luki-section-mode>nav{display:none!important;}
 body.luki-section-mode main{height:auto;min-height:calc(100dvh - 82px);overflow:visible;padding:14px;}
 body.luki-section-mode main>section{display:none!important;}
 body.luki-section-mode main>section.luki-active-section{display:block!important;min-height:calc(100dvh - 110px);margin:0 auto 12px;max-width:700px;}
@@ -2412,6 +2413,11 @@ function renderBhaProfileVideos(){
  const original=window.loadProfile;
  if(typeof original==='function')window.loadProfile=function(){original();renderBhaProfileVideos();};
  window.addEventListener('load',renderBhaProfileVideos);
+ const feed=document.getElementById('videoFeed');
+ if(feed&&'MutationObserver'in window){
+  const observer=new MutationObserver(()=>renderBhaProfileVideos());
+  observer.observe(feed,{childList:true,subtree:true});
+ }
 })();
 
 
