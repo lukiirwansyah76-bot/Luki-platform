@@ -1391,7 +1391,9 @@ async function likeVideo(button){
   const state=getVideoState(card);
   state.liked=!state.liked;
   saveVideoState(card,state);
-  button.textContent=state.liked?'♥ Liked':'♡ Like';
+  button.innerHTML=state.liked
+   ? '<span class="luki-action-icon">♥</span><span>Disukai</span>'
+   : '<span class="luki-action-icon">♥</span><span>Like</span>';
   button.classList.toggle('liked',state.liked);
   return;
  }
@@ -1404,6 +1406,7 @@ async function likeVideo(button){
   const existing=await client.from('luki_video_likes').select('id')
    .eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
   if(existing.error) throw existing.error;
+  const nowLiked=!existing.data;
   if(existing.data){
    const removed=await client.from('luki_video_likes').delete()
     .eq('video_id',videoId).eq('user_id',user.id);
@@ -1414,6 +1417,10 @@ async function likeVideo(button){
    });
    if(added.error) throw added.error;
   }
+  button.innerHTML=nowLiked
+   ? '<span class="luki-action-icon">♥</span><span>Disukai</span>'
+   : '<span class="luki-action-icon">♥</span><span>Like</span>';
+  button.classList.toggle('liked',nowLiked);
   await renderVideoComments(card);
   updateDashboard();
  }catch(error){
