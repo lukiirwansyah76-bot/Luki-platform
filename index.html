@@ -431,6 +431,7 @@ footer a{font-size:13px}
  <h2>Creator Upload</h2>
  <p class="muted">Pilih video untuk melihat pratinjau sebelum dipublikasikan.</p>
  <input type="text" id="videoTitle" placeholder="Judul video">
+ <input type="text" id="videoCaption" placeholder="Deskripsi singkat video (opsional)">
  <input type="file" id="videoFile" accept="video/*">
  <video id="preview" controls></video>
  <p id="uploadStatus" class="muted">Belum ada video dipilih.</p>
@@ -564,6 +565,9 @@ function createStoredVideoCard(record){
  const meta=document.createElement('p');
  meta.className='muted';
  meta.textContent='Creator Upload · LUKI PLATFORM';
+ const caption=document.createElement('p');
+ caption.className='muted';
+ caption.textContent=record.caption||'';
 
  const actions=document.createElement('div');
  actions.className='actions';
@@ -578,7 +582,9 @@ function createStoredVideoCard(record){
  comment.onclick=()=>commentVideo(comment);
 
  actions.append(like,comment);
- info.append(heading,meta,actions);
+ info.append(heading,meta);
+ if(caption.textContent) info.appendChild(caption);
+ info.appendChild(actions);
  card.append(reel,info);
 
  renderVideoComments(card);
@@ -639,7 +645,7 @@ async function loadLukiPublicVideos(){
    const publicFile=client.storage.from('luki-videos')
     .getPublicUrl(item.storage_path);
    const record={
-    id:item.id,user_id:item.user_id,title:item.title,
+    id:item.id,user_id:item.user_id,title:item.title,caption:item.caption||'',
     fileName:item.title,storagePath:item.storage_path,
     videoUrl:publicFile.data.publicUrl,
     createdAt:Date.parse(item.created_at)||Date.now()
@@ -799,6 +805,7 @@ async function publishVideo(){
   const user=auth.data.user;
   if(!user) throw new Error('Silakan login terlebih dahulu.');
   const title=document.getElementById('videoTitle').value.trim()||file.name;
+  const caption=document.getElementById('videoCaption').value.trim();
   const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
   uploadedPath=user.id+'/'+crypto.randomUUID()+'-'+safeName;
 
@@ -812,7 +819,7 @@ async function publishVideo(){
   const inserted=await client.from('luki_videos').insert({
    user_id:user.id,
    title:title,
-   caption:'',
+   caption:caption,
    storage_path:uploadedPath,
    visibility:'public'
   }).select('id,title,storage_path,created_at').single();
@@ -823,7 +830,7 @@ async function publishVideo(){
   // as the feed loader so videos remain playable after refresh.
   const publicFile=client.storage.from('luki-videos').getPublicUrl(uploadedPath);
   const record={
-   id:savedRow.id,user_id:user.id,title:savedRow.title,fileName:file.name,
+   id:savedRow.id,user_id:user.id,title:savedRow.title,caption:caption,fileName:file.name,
    blob:file,videoUrl:publicFile.data.publicUrl,
    storagePath:uploadedPath,createdAt:Date.now()
   };
@@ -839,6 +846,7 @@ async function publishVideo(){
   updateDashboard();
   status.textContent='Video berhasil diunggah ke Supabase Cloud.';
   document.getElementById('videoTitle').value='';
+  document.getElementById('videoCaption').value='';
   document.getElementById('videoFile').value='';
   document.getElementById('preview').style.display='none';
   if(selectedURL) URL.revokeObjectURL(selectedURL);
