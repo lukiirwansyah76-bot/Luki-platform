@@ -701,6 +701,103 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
  nav a{font-size:12px}
  footer a{font-size:11px}
 }
+
+/* LUKI FINAL MOBILE SOCIAL RAIL — single authoritative layout */
+body.luki-video-home #videoFeed article.video .reel-info{
+ padding-right:104px!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions{
+ position:absolute!important;
+ top:clamp(68px,11dvh,104px)!important;
+ bottom:auto!important;
+ right:10px!important;
+ left:auto!important;
+ z-index:12!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:flex-start!important;
+ gap:10px!important;
+ width:82px!important;
+ margin:0!important;
+ padding:0!important;
+ transform:none!important;
+ pointer-events:auto!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{
+ box-sizing:border-box!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:4px!important;
+ flex:0 0 auto!important;
+ width:78px!important;
+ min-width:78px!important;
+ max-width:78px!important;
+ height:74px!important;
+ min-height:74px!important;
+ max-height:74px!important;
+ padding:6px 3px!important;
+ margin:0!important;
+ border:1px solid rgba(255,255,255,.58)!important;
+ border-radius:18px!important;
+ background:rgba(8,10,15,.94)!important;
+ color:#fff!important;
+ font-size:13px!important;
+ line-height:1.1!important;
+ font-weight:900!important;
+ white-space:normal!important;
+ text-align:center!important;
+ touch-action:manipulation!important;
+ box-shadow:0 3px 12px rgba(0,0,0,.5)!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action .luki-action-icon{
+ display:block!important;
+ font-size:32px!important;
+ line-height:1!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions button.like-action.liked{
+ background:#a91e50!important;
+ border-color:#ff8bb6!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions button.comment-action{
+ background:rgba(8,10,15,.94)!important;
+}
+body.luki-video-home #videoFeed article.video .video-comments{
+ right:104px!important;
+}
+@media(max-width:390px){
+ body.luki-video-home #videoFeed article.video .reel-info{
+  padding-right:94px!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info .actions{
+  top:clamp(62px,10dvh,82px)!important;
+  right:7px!important;
+  width:76px!important;
+  gap:8px!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{
+  width:72px!important;min-width:72px!important;max-width:72px!important;
+  height:68px!important;min-height:68px!important;max-height:68px!important;
+  font-size:12px!important;border-radius:16px!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action .luki-action-icon{
+  font-size:30px!important;
+ }
+ body.luki-video-home #videoFeed article.video .video-comments{
+  right:94px!important;
+ }
+}
+@media(max-height:620px){
+ body.luki-video-home #videoFeed article.video .reel-info .actions{
+  top:58px!important;gap:6px!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{
+  height:62px!important;min-height:62px!important;max-height:62px!important;
+ }
+}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
