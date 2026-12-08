@@ -707,38 +707,55 @@ body.luki-section-mode main>section#creatorDashboard.luki-active-section{width:1
 @media(min-width:700px){.bha-profile-page{padding:28px!important}.bha-profile-tabs{margin-left:-28px;margin-right:-28px}.bha-profile-tab-panel{min-height:240px;}}
 
 
-/* BHA-BHAN FIX: profil dan dashboard benar-benar selebar layar HP */
+/* BHA-BHAN MOBILE SECTION SHELL V2
+   Layar profil/dashboard memakai viewport nyata, bukan lebar kolom main 700px. */
 @media(max-width:759px){
  body.luki-section-mode{
-  width:100%;
-  min-height:100dvh;
-  height:100dvh;
-  margin:0;
-  padding:0 0 calc(68px + env(safe-area-inset-bottom))!important;
-  box-sizing:border-box;
-  overflow:hidden;
- }
- body.luki-section-mode main{
-  display:block;
-  position:relative;
+  position:fixed!important;
+  inset:0!important;
   width:100%!important;
-  max-width:none!important;
-  height:calc(100dvh - 68px - env(safe-area-inset-bottom))!important;
+  height:100vh!important;
+  height:100dvh!important;
   min-height:0!important;
   margin:0!important;
   padding:0!important;
-  box-sizing:border-box;
+  overflow:hidden!important;
+  overscroll-behavior:none;
+ }
+ body.luki-section-mode>header,
+ body.luki-section-mode>nav{display:none!important;}
+ body.luki-section-mode main{
+  position:fixed!important;
+  inset:0 0 calc(68px + env(safe-area-inset-bottom)) 0!important;
+  display:block!important;
+  width:100vw!important;
+  max-width:none!important;
+  height:auto!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:env(safe-area-inset-top) 0 0!important;
+  box-sizing:border-box!important;
   overflow-x:hidden!important;
   overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;
+  overscroll-behavior-y:contain;
+ }
+ body.luki-section-mode main>section{
+  display:none!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:100%!important;
+  min-height:100%!important;
+  margin:0!important;
+  box-sizing:border-box!important;
  }
  body.luki-section-mode main>section.luki-active-section{
   display:block!important;
   width:100%!important;
   max-width:none!important;
+  min-width:100%!important;
   min-height:100%!important;
   margin:0!important;
-  border-left:0!important;
-  border-right:0!important;
   border-radius:0!important;
   box-sizing:border-box!important;
  }
@@ -746,19 +763,26 @@ body.luki-section-mode main>section#creatorDashboard.luki-active-section{width:1
  body.luki-section-mode main>section#creatorDashboard.luki-active-section{
   width:100%!important;
   max-width:none!important;
+  min-width:100%!important;
   min-height:100%!important;
   margin:0!important;
-  padding-left:14px!important;
-  padding-right:14px!important;
+  padding:20px 14px 28px!important;
+  border-left:0!important;
+  border-right:0!important;
   border-radius:0!important;
+  box-sizing:border-box!important;
  }
  body.luki-section-mode footer.bha-bottom-nav{
   position:fixed!important;
+  display:grid!important;
   left:0!important;
   right:0!important;
   bottom:0!important;
   width:100%!important;
-  z-index:100!important;
+  min-height:calc(68px + env(safe-area-inset-bottom))!important;
+  margin:0!important;
+  z-index:9999!important;
+  padding-bottom:calc(7px + env(safe-area-inset-bottom))!important;
  }
 }
 
