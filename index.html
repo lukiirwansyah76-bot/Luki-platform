@@ -471,6 +471,15 @@ body.luki-video-home #videoFeed article.video .reel video{
 }
 body.luki-video-home footer{z-index:20;}
  
+/* Video sound toggle: audio is enabled after a direct tap on mobile */
+body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{
+ position:absolute;z-index:8;top:14px;right:14px;
+ min-width:104px;min-height:48px;padding:10px 14px;
+ border:1px solid rgba(255,255,255,.65);border-radius:24px;
+ color:#fff;background:rgba(12,14,20,.88);
+ font-size:15px;font-weight:800;touch-action:manipulation;
+ box-shadow:0 2px 10px rgba(0,0,0,.35);
+}
 /* Large, easy-to-tap video social controls */
 body.luki-video-home #videoFeed article.video .reel-info .actions{
  right:10px;bottom:18px;gap:12px;
@@ -854,6 +863,22 @@ function createStoredVideoCard(record){
   if(existing) existing.replaceWith(failed); else reel.appendChild(failed);
  });
  reel.appendChild(video);
+
+ const soundButton=document.createElement('button');
+ soundButton.type='button';
+ soundButton.className='luki-sound-toggle';
+ soundButton.textContent='🔇 Suara';
+ soundButton.setAttribute('aria-label','Nyalakan suara video');
+ soundButton.onclick=(event)=>{
+  event.preventDefault();
+  event.stopPropagation();
+  video.muted=!video.muted;
+  soundButton.textContent=video.muted?'🔇 Suara':'🔊 Suara ON';
+  soundButton.setAttribute('aria-label',video.muted?'Nyalakan suara video':'Matikan suara video');
+  if(!video.muted) video.play().catch(()=>{});
+ };
+ reel.appendChild(soundButton);
+
  if('IntersectionObserver' in window){
   if(!window.lukiVideoObserver){
    window.lukiVideoObserver=new IntersectionObserver(entries=>{
