@@ -636,16 +636,12 @@ async function loadLukiPublicVideos(){
     .some(card=>card.dataset.videoId===String(item.id));
    if(exists) continue;
 
-   const signed=await client.storage.from('luki-videos')
-    .createSignedUrl(item.storage_path,3600);
-   if(signed.error){
-    console.warn('Signed URL gagal:',signed.error.message);
-    continue;
-   }
+   const publicFile=client.storage.from('luki-videos')
+    .getPublicUrl(item.storage_path);
    const record={
     id:item.id,user_id:item.user_id,title:item.title,
     fileName:item.title,storagePath:item.storage_path,
-    videoUrl:signed.data.signedUrl,
+    videoUrl:publicFile.data.publicUrl,
     createdAt:Date.parse(item.created_at)||Date.now()
    };
    const card=createStoredVideoCard(record);
