@@ -1189,7 +1189,7 @@ async function restoreUploadedVideos(){
 // END LUKI_VIDEO_DB_V1
 
 
-async async function loadLukiPublicVideos(){
+async function loadLukiPublicVideos(){
  const client=window.lukiSupabase;
  const feed=document.getElementById('videoFeed');
  const feedStatus=document.getElementById('videoFeedStatus');
@@ -1332,7 +1332,7 @@ function saveVideoState(card,state){
  );
 }
 
-async async function renderVideoComments(card){
+async function renderVideoComments(card){
  const info=card.querySelector('.reel-info');
  if(!info)return;
  let box=info.querySelector('.video-comments');
