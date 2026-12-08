@@ -686,49 +686,73 @@ function saveVideoState(card,state){
  );
 }
 
-function renderVideoComments(card){
+async function renderVideoComments(card){
  const info=card.querySelector('.reel-info');
  if(!info)return;
-
  let box=info.querySelector('.video-comments');
  if(!box){
   box=document.createElement('div');
   box.className='video-comments';
   info.appendChild(box);
  }
-
- const comments=getVideoState(card).comments;
- box.textContent='';
-
- const heading=document.createElement('strong');
- heading.textContent='Comments ('+comments.length+')';
- box.appendChild(heading);
-
- comments.forEach(item=>{
-  const p=document.createElement('p');
-  p.textContent=item.text;
-  p.className='muted';
-  box.appendChild(p);
- });
+ const client=window.lukiSupabase;
+ const videoId=card.dataset.videoId;
+ if(!client || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(videoId)){
+  const local=getVideoState(card).comments;
+  box.textContent='';
+  const heading=document.createElement('strong');
+  heading.textContent='Comments ('+local.length+')';
+  box.appendChild(heading);
+  local.forEach(item=>{
+   const p=document.createElement('p');
+   p.textContent=item.text;
+   p.className='muted';
+   box.appendChild(p);
+  });
+  return;
+ }
+ try{
+  const [likes,comments,user]=await Promise.all([
+   client.from('luki_video_likes').select('id',{count:'exact',head:true}).eq('video_id',videoId),
+   client.from('luki_video_comments').select('id,user_id,body,created_at').eq('video_id',videoId).order('created_at',{ascending:true}),
+   client.auth.getUser()
+  ]);
+  if(likes.error) throw likes.error;
+  if(comments.error) throw comments.error;
+  const currentUser=user.data&&user.data.user?user.data.user.id:null;
+  let liked=false;
+  if(currentUser){
+   const own=await client.from('luki_video_likes').select('id').eq('video_id',videoId).eq('user_id',currentUser).maybeSingle();
+   if(own.error) throw own.error;
+   liked=!!own.data;
+  }
+  const likeButton=card.querySelector('.actions button:not(.comment-action)');
+  if(likeButton){
+   likeButton.textContent=(liked?'♥ Liked':'♡ Like')+' · '+(likes.count||0);
+   likeButton.classList.toggle('liked',liked);
+  }
+  box.textContent='';
+  const heading=document.createElement('strong');
+  heading.textContent='Comments ('+(comments.data||[]).length+')';
+  box.appendChild(heading);
+  (comments.data||[]).forEach(item=>{
+   const p=document.createElement('p');
+   p.className='muted';
+   p.textContent=item.body;
+   box.appendChild(p);
+  });
+ }catch(error){
+  console.error('LUKI interactions load:',error);
+  box.textContent='Interaksi cloud belum siap. Jalankan migrasi Supabase terlebih dahulu.';
+ }
 }
 
 function initVideoInteractions(){
- document.querySelectorAll('#videoFeed article.video')
- .forEach((card,index)=>{
-  if(!card.dataset.videoId)
-   card.dataset.videoId='feed-'+index;
-
-  const state=getVideoState(card);
+ document.querySelectorAll('#videoFeed article.video').forEach(card=>{
   const buttons=card.querySelector('.actions');
-
   if(!buttons)return;
-
-  const like=buttons.querySelector('button');
-  if(like){
-   like.classList.toggle('liked',state.liked);
-   like.textContent=state.liked?'♥ Liked':'♡ Like';
-  }
-
+  const like=buttons.querySelector('button:not(.comment-action)');
+  if(like) like.onclick=()=>likeVideo(like);
   let comment=buttons.querySelector('.comment-action');
   if(!comment){
    comment=document.createElement('button');
@@ -737,49 +761,87 @@ function initVideoInteractions(){
    buttons.appendChild(comment);
   }
   comment.onclick=()=>commentVideo(comment);
-
   renderVideoComments(card);
  });
 }
 
-function likeVideo(button){
+async function likeVideo(button){
  const card=button.closest('article.video');
  if(!card)return;
-
- const state=getVideoState(card);
- state.liked=!state.liked;
- saveVideoState(card,state);
-
- let likes=Number(localStorage.getItem('luki_likes')||0);
- likes=Math.max(0,likes+(state.liked?1:-1));
-
- localStorage.setItem('luki_likes',String(likes));
-
- button.classList.toggle('liked',state.liked);
- button.textContent=state.liked?'♥ Liked':'♡ Like';
-
- updateDashboard();
+ const client=window.lukiSupabase;
+ const videoId=card.dataset.videoId;
+ if(!client || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(videoId)){
+  const state=getVideoState(card);
+  state.liked=!state.liked;
+  saveVideoState(card,state);
+  button.textContent=state.liked?'♥ Liked':'♡ Like';
+  button.classList.toggle('liked',state.liked);
+  return;
+ }
+ try{
+  const auth=await client.auth.getUser();
+  if(auth.error) throw auth.error;
+  const user=auth.data.user;
+  if(!user){alert('Login terlebih dahulu untuk menyukai video.');return;}
+  button.disabled=true;
+  const existing=await client.from('luki_video_likes').select('id')
+   .eq('video_id',videoId).eq('user_id',user.id).maybeSingle();
+  if(existing.error) throw existing.error;
+  if(existing.data){
+   const removed=await client.from('luki_video_likes').delete()
+    .eq('video_id',videoId).eq('user_id',user.id);
+   if(removed.error) throw removed.error;
+  }else{
+   const added=await client.from('luki_video_likes').insert({
+    video_id:videoId,user_id:user.id
+   });
+   if(added.error) throw added.error;
+  }
+  await renderVideoComments(card);
+  updateDashboard();
+ }catch(error){
+  console.error('LUKI like:',error);
+  alert('Like gagal disimpan: '+error.message);
+ }finally{
+  button.disabled=false;
+ }
 }
 
-function commentVideo(button){
+async function commentVideo(button){
  const card=button.closest('article.video');
  if(!card)return;
-
- const value=prompt('Tulis komentar:');
- if(!value||!value.trim())return;
-
- const state=getVideoState(card);
- state.comments.push({
-  text:value.trim(),
-  date:new Date().toLocaleString()
- });
-
- saveVideoState(card,state);
- renderVideoComments(card);
- updateDashboard();
+ const client=window.lukiSupabase;
+ const videoId=card.dataset.videoId;
+ const value=prompt('Tulis komentar (maksimal 2.000 karakter):');
+ if(!value || !value.trim())return;
+ if(value.trim().length>2000){alert('Komentar maksimal 2.000 karakter.');return;}
+ if(!client || !/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(videoId)){
+  const state=getVideoState(card);
+  state.comments.push({text:value.trim(),date:new Date().toLocaleString()});
+  saveVideoState(card,state);
+  await renderVideoComments(card);
+  updateDashboard();
+  return;
+ }
+ try{
+  const auth=await client.auth.getUser();
+  if(auth.error) throw auth.error;
+  const user=auth.data.user;
+  if(!user){alert('Login terlebih dahulu untuk berkomentar.');return;}
+  button.disabled=true;
+  const result=await client.from('luki_video_comments').insert({
+   video_id:videoId,user_id:user.id,body:value.trim()
+  });
+  if(result.error) throw result.error;
+  await renderVideoComments(card);
+  updateDashboard();
+ }catch(error){
+  console.error('LUKI comment:',error);
+  alert('Komentar gagal disimpan: '+error.message);
+ }finally{
+  button.disabled=false;
+ }
 }
-
-
 
 async function publishVideo(){
  const file=fileInput.files[0];
