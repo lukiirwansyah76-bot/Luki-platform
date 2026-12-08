@@ -600,6 +600,16 @@ body.luki-section-mode footer{z-index:50;}
 }
 
 
+/* LUKI PROFILE ACTION POSITION FIX */
+body.luki-video-home #videoFeed article.video .reel-info .actions{
+ bottom:clamp(112px,16dvh,142px);
+}
+@media(max-width:380px){
+ body.luki-video-home #videoFeed article.video .reel-info .actions{
+  bottom:clamp(112px,16dvh,142px);
+ }
+}
+
 /* LUKI VIDEO SEARCH */
 .luki-search-panel{margin:10px 16px 12px;padding:10px 12px;border:1px solid rgba(57,220,255,.3);border-radius:16px;background:#0c1b2d;box-sizing:border-box;}
 .luki-search-row{display:flex;align-items:center;gap:9px;min-height:48px;padding:0 10px;border:1px solid #34516b;border-radius:12px;background:#071326;}
