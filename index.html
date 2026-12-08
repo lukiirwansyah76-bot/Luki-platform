@@ -535,11 +535,33 @@ function createStoredVideoCard(record){
  video.controls=true;
  video.playsInline=true;
  video.preload='metadata';
- video.addEventListener('error',()=>{
+ video.addEventListener('error',async()=>{
+  // Coba signed URL sebagai fallback bila public URL tidak dapat diakses.
+  if(record.storagePath && !video.dataset.signedRetry){
+   video.dataset.signedRetry='1';
+   const client=window.lukiSupabase;
+   if(client){
+    try{
+     const signed=await client.storage.from('luki-videos')
+      .createSignedUrl(record.storagePath,3600);
+     if(!signed.error && signed.data && signed.data.signedUrl){
+      video.src=signed.data.signedUrl;
+      video.load();
+      return;
+     }
+     console.error('LUKI signed video URL:',signed.error);
+    }catch(retryError){
+     console.error('LUKI signed video retry:',retryError);
+    }
+   }
+  }
+  let detail='File video tidak dapat diakses.';
+  if(video.error) detail+=' Kode pemutar: '+video.error.code+'.';
   const failed=document.createElement('p');
-  failed.className='muted';
-  failed.textContent='File video tidak dapat diputar. Periksa file di Supabase Storage.';
-  if(!reel.querySelector('.video-load-error')){failed.className='muted video-load-error';reel.appendChild(failed);}
+  failed.className='muted video-load-error';
+  failed.textContent=detail+' Periksa file dan izin baca Supabase Storage.';
+  const existing=reel.querySelector('.video-load-error');
+  if(existing) existing.replaceWith(failed); else reel.appendChild(failed);
  });
  reel.appendChild(video);
 
