@@ -874,13 +874,27 @@ function createStoredVideoCard(record){
  if(record.storagePath) card.dataset.storagePath=record.storagePath;
  video.controls=false;
  video.playsInline=true;
- video.muted=true;
+ // Audio mengikuti pilihan pengguna. Browser HP dapat memblokir autoplay bersuara
+ // sampai ada sentuhan pertama; setelah diaktifkan, pilihan disimpan.
+ let soundEnabled=false;
+ try{soundEnabled=localStorage.getItem('lukiVideoSound')==='on';}catch(e){}
+ video.muted=!soundEnabled;
  video.loop=true;
  video.autoplay=true;
  video.preload='metadata';
  video.addEventListener('click',()=>{
-  if(video.paused) video.play().catch(()=>{});
-  else video.pause();
+  if(!soundEnabled){
+   soundEnabled=true;
+   video.muted=false;
+   try{localStorage.setItem('lukiVideoSound','on');}catch(e){}
+   soundButton.textContent='🔊 Suara ON';
+   soundButton.setAttribute('aria-label','Matikan suara video');
+   video.play().catch(()=>{});
+  }else if(video.paused){
+   video.play().catch(()=>{});
+  }else{
+   video.pause();
+  }
  });
  video.addEventListener('error',async()=>{
   // Coba signed URL sebagai fallback bila public URL tidak dapat diakses.
@@ -915,15 +929,17 @@ function createStoredVideoCard(record){
  const soundButton=document.createElement('button');
  soundButton.type='button';
  soundButton.className='luki-sound-toggle';
- soundButton.textContent='🔇 Suara';
- soundButton.setAttribute('aria-label','Nyalakan suara video');
+ soundButton.textContent=soundEnabled?'🔊 Suara ON':'🔇 Aktifkan Suara';
+ soundButton.setAttribute('aria-label',soundEnabled?'Matikan suara video':'Nyalakan suara video');
  soundButton.onclick=(event)=>{
   event.preventDefault();
   event.stopPropagation();
-  video.muted=!video.muted;
-  soundButton.textContent=video.muted?'🔇 Suara':'🔊 Suara ON';
-  soundButton.setAttribute('aria-label',video.muted?'Nyalakan suara video':'Matikan suara video');
-  if(!video.muted) video.play().catch(()=>{});
+  soundEnabled=!soundEnabled;
+  video.muted=!soundEnabled;
+  try{localStorage.setItem('lukiVideoSound',soundEnabled?'on':'off');}catch(e){}
+  soundButton.textContent=soundEnabled?'🔊 Suara ON':'🔇 Aktifkan Suara';
+  soundButton.setAttribute('aria-label',soundEnabled?'Matikan suara video':'Nyalakan suara video');
+  if(soundEnabled) video.play().catch(()=>{});
  };
  reel.appendChild(soundButton);
 
