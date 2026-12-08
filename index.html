@@ -389,7 +389,7 @@ footer a{font-size:13px}
  <h2>Creator Dashboard</h2>
  <p class="muted">Your Creator Activity</p>
  <div class="stats">
-  <div class="stat"><strong id="dashPosts">2</strong><span class="muted">Total Posts</span></div>
+  <div class="stat"><strong id="dashPosts">0</strong><span class="muted">Total Posts</span></div>
   <div class="stat"><strong id="dashLikes">0</strong><span class="muted">Total Likes</span></div>
   <div class="stat"><strong id="dashComments">0</strong><span class="muted">Total Comments</span></div>
   <div class="stat"><strong id="dashFollowers">0</strong><span class="muted">Followers</span></div>
@@ -439,7 +439,7 @@ fileInput.addEventListener('change',function(){
 function updateDashboard(){
  const likes=Number(localStorage.getItem('luki_likes')||0);
  const uploaded=Number(localStorage.getItem('luki_uploaded')||0);
- const posts=2+uploaded;
+ const posts=uploaded;
  const followers=localStorage.getItem('luki_following')==='true'?1:0;
  const following=localStorage.getItem('luki_following')==='true'?1:0;
 
@@ -600,7 +600,7 @@ async function restoreUploadedVideos(){
 
   localStorage.setItem('luki_uploaded',String(records.length));
   const posts=document.getElementById('posts');
-  if(posts) posts.textContent=String(2+records.length);
+  if(posts) posts.textContent=String(records.length);
   updateDashboard();
  }catch(error){
   console.error('LUKI restore error:',error);
@@ -647,11 +647,20 @@ async function loadLukiPublicVideos(){
    feed.prepend(createStoredVideoCard(record));
   }
 
+  const ownCount=rows.filter(item=>item.user_id===window.lukiCurrentUserId).length;
+  localStorage.setItem('luki_uploaded',String(ownCount));
+  const profilePosts=document.getElementById('posts');
+  const dashboardPosts=document.getElementById('dashPosts');
+  const dashboardUploads=document.getElementById('dashUploads');
+  if(profilePosts) profilePosts.textContent=String(ownCount);
+  if(dashboardPosts) dashboardPosts.textContent=String(ownCount);
+  if(dashboardUploads) dashboardUploads.textContent=String(ownCount);
   if(feedStatus){
    feedStatus.textContent=rows.length
     ? rows.length+' video tersedia dari komunitas.'
     : 'Belum ada video yang dipublikasikan. Upload video pertama melalui Creator Upload.';
   }
+  updateDashboard();
   syncVideoDeleteControls();
  }catch(error){
   console.error('LUKI public feed:',error);
@@ -954,7 +963,7 @@ async function deleteUploadedVideo(button){
   const total=Math.max(0,Number(localStorage.getItem('luki_uploaded')||0)-1);
   localStorage.setItem('luki_uploaded',String(total));
   const posts=document.getElementById('posts');
-  if(posts) posts.textContent=String(2+total);
+  if(posts) posts.textContent=String(total);
   updateDashboard();
   document.getElementById('uploadStatus').textContent='Video berhasil dihapus.';
  }catch(error){
