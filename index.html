@@ -1373,7 +1373,7 @@ async function renderVideoComments(card){
    if(own.error) throw own.error;
    liked=!!own.data;
   }
-  const likeButton=card.querySelector('.actions button:not(.comment-action)');
+  const likeButton=card.querySelector('.actions button.like-action');
   if(likeButton){
    likeButton.innerHTML=liked
     ? '<span class="luki-action-icon">♥</span><span>Disukai · '+(likes.count||0)+'</span>'
@@ -1400,7 +1400,7 @@ function initVideoInteractions(){
  document.querySelectorAll('#videoFeed article.video').forEach(card=>{
   const buttons=card.querySelector('.actions');
   if(!buttons)return;
-  const like=buttons.querySelector('button:not(.comment-action)');
+  const like=buttons.querySelector('button.like-action');
   if(like) like.onclick=()=>likeVideo(like);
   let comment=buttons.querySelector('.comment-action');
   if(!comment){
