@@ -367,6 +367,35 @@ footer a{font-size:13px}
 #publicCreatorProfile[hidden]{display:none !important;}
 
 #creatorDirectory .creator-card[hidden]{display:none !important;}
+
+/* LUKI APP MODE: open directly to the video feed */
+body.luki-video-home{padding-bottom:68px;}
+body.luki-video-home>header{display:none;}
+body.luki-video-home>nav{display:none;}
+body.luki-video-home main{max-width:none;padding:0;}
+body.luki-video-home main>section{display:none!important;}
+body.luki-video-home main>#feed{display:block!important;margin:0;}
+body.luki-video-home #feed>h2{display:none;}
+body.luki-video-home #videoFeed{
+ height:calc(100dvh - 68px);
+ min-height:420px;
+ max-height:none;
+}
+body.luki-video-home #videoFeed article.video{
+ height:calc(100dvh - 68px);
+ min-height:420px;
+ max-height:none;
+}
+body.luki-video-home footer{z-index:20;padding:12px 5px calc(12px + env(safe-area-inset-bottom));}
+body.luki-video-home footer a{font-size:12px;}
+body.luki-video-home footer a[href="#feed"]{color:#c4a7ff;font-weight:bold;}
+body.luki-section-mode main{padding:16px; padding-bottom:90px;}
+body.luki-section-mode main>section{display:none;}
+body.luki-section-mode main>section.luki-active-section{display:block;}
+body.luki-section-mode>header{display:flex;}
+body.luki-section-mode>nav{display:flex;}
+body.luki-section-mode footer{z-index:20;}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -1696,6 +1725,36 @@ restoreCommunityFollows();
     loadLukiPublicVideos();
   });
 })();
+
+/* LUKI VIDEO-FIRST APP NAVIGATION */
+(function initLukiAppNavigation(){
+ document.body.classList.add('luki-video-home');
+ const sections=['home','lukiAuth','creator','creatorCommunity','lukiActivityCenter','creatorDashboard','feed','upload'];
+ function openSection(id){
+  const target=document.getElementById(id);
+  if(!target)return;
+  document.body.classList.remove('luki-video-home');
+  document.body.classList.add('luki-section-mode');
+  sections.forEach(name=>{
+   const el=document.getElementById(name);
+   if(el)el.classList.toggle('luki-active-section',name===id || (id==='creator'&&name==='lukiAuth') || (id==='upload'&&name==='lukiAuth'));
+  });
+  target.scrollIntoView({behavior:'instant',block:'start'});
+  if(id==='feed'){
+   document.body.classList.remove('luki-section-mode');
+   document.body.classList.add('luki-video-home');
+  }
+ }
+ document.querySelectorAll('nav a,footer a').forEach(link=>{
+  link.addEventListener('click',event=>{
+   const id=(link.getAttribute('href')||'').slice(1);
+   if(!sections.includes(id))return;
+   event.preventDefault();
+   openSection(id);
+  });
+ });
+})();
+
 </script>
 
 </body>
