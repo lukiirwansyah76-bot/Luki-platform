@@ -444,6 +444,16 @@ body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
  #videoFeed article.video .video-comments{left:9px;right:91px;}
 }
 
+
+/* FIX: pencarian menjadi overlay, bukan mengambil tinggi area video */
+body.luki-video-home main>#feed{position:relative!important;height:100%!important;}
+body.luki-video-home #videoFeed{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;}
+body.luki-video-home .luki-search-panel{position:absolute!important;top:8px;left:10px;right:10px;z-index:35;margin:0!important;padding:7px 9px!important;border-radius:12px;background:rgba(5,10,18,.88)!important;backdrop-filter:blur(8px);}
+body.luki-video-home .luki-search-panel input{min-height:40px!important;font-size:16px!important;}
+body.luki-video-home .luki-search-panel p,
+body.luki-video-home .luki-search-panel small{display:none!important;}
+body.luki-video-home #videoFeed article.video .video-comments{top:66px!important;}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
