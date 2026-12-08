@@ -650,6 +650,32 @@ body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
 .luki-live-head{display:flex;align-items:center;justify-content:space-between;gap:10px}.luki-live-head h2{margin:9px 0 2px}.luki-live-pill{display:inline-block;background:#b91c45;border-radius:20px;padding:5px 10px;font-size:11px;font-weight:bold}.luki-live-viewers{font-size:12px;color:#ddd;background:#292d3b;padding:8px 10px;border-radius:20px;white-space:nowrap}
 .luki-live-stage{position:relative;width:100%;aspect-ratio:9/14;max-height:65dvh;min-height:260px;background:#050608;border-radius:14px;overflow:hidden;margin:14px 0}.luki-live-stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#050608}.luki-live-stage #lukiLiveLocal{display:none;transform:scaleX(-1)}.luki-live-stage #lukiLiveRemote{display:none}.luki-live-stage #lukiLivePlaceholder{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:44px;color:#c4b5fd;gap:12px}.luki-live-stage #lukiLivePlaceholder span{font-size:14px;color:#ddd}.luki-live-controls{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.luki-live-controls button{flex:1 1 42%;min-height:46px}.luki-live-chat{padding:12px;background:#111521;border:1px solid #34384a;border-radius:12px}.luki-live-chat #lukiLiveMessages{max-height:180px;overflow:auto;margin:10px 0}.luki-live-chat #lukiLiveMessages p{font-size:13px;margin:7px 0;overflow-wrap:anywhere}.luki-live-chat-row{display:flex;gap:8px;align-items:center}.luki-live-chat-row input{margin:0;min-width:0}.luki-live-chat-row button{flex:0 0 auto}.luki-live-panel button:disabled{opacity:.45;cursor:not-allowed}
 
+
+/* LUKI FEED TITLE + HASHTAG VISIBILITY FIX */
+body.luki-video-home #videoFeed article.video .reel-info{
+ position:absolute;z-index:6;left:0;right:0;bottom:0;
+ padding:18px 104px 176px 18px;
+ background:linear-gradient(0deg,rgba(0,0,0,.94) 0%,rgba(0,0,0,.72) 58%,transparent 100%);
+ color:#fff;pointer-events:none;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-video-title{
+ display:block;margin:0 0 7px;max-width:100%;color:#fff;
+ font-size:19px;line-height:1.28;font-weight:900;text-shadow:0 2px 5px #000;overflow-wrap:anywhere;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-video-meta{margin:0 0 5px;color:#f0f0f0;font-size:12px;font-weight:700;}
+body.luki-video-home #videoFeed article.video .reel-info .luki-video-caption{
+ margin:0;color:#fff;font-size:14px;line-height:1.38;text-shadow:0 2px 5px #000;overflow-wrap:anywhere;
+ display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-hashtag-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;max-width:100%;}
+body.luki-video-home #videoFeed article.video .reel-info .luki-hashtag{display:inline-block;color:#8be9ff;font-size:12px;font-weight:800;text-shadow:0 1px 4px #000;overflow-wrap:anywhere;}
+body.luki-video-home #videoFeed article.video .reel-info .actions{pointer-events:auto;}
+@media(max-width:380px){
+ body.luki-video-home #videoFeed article.video .reel-info{padding:14px 88px 172px 13px;}
+ body.luki-video-home #videoFeed article.video .reel-info .luki-video-title{font-size:17px;}
+ body.luki-video-home #videoFeed article.video .reel-info .luki-video-caption{font-size:13px;}
+}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -1031,14 +1057,25 @@ function createStoredVideoCard(record){
  info.className='reel-info';
 
  const heading=document.createElement('strong');
+ heading.className='luki-video-title';
  heading.textContent=record.title||record.fileName||'Video Creator';
 
  const meta=document.createElement('p');
- meta.className='muted';
+ meta.className='luki-video-meta';
  meta.textContent='Creator Upload · LUKI PLATFORM';
  const caption=document.createElement('p');
- caption.className='muted';
- caption.textContent=record.caption||'';
+ caption.className='luki-video-caption';
+ const captionText=String(record.caption||'').trim();
+ caption.textContent=captionText;
+ const hashtagList=document.createElement('div');
+ hashtagList.className='luki-hashtag-list';
+ const hashtags=captionText.match(/#[\\p{L}\\p{N}_]+/gu)||[];
+ [...new Set(hashtags)].slice(0,8).forEach(tag=>{
+  const chip=document.createElement('span');
+  chip.className='luki-hashtag';
+  chip.textContent=tag;
+  hashtagList.appendChild(chip);
+ });
 
  const actions=document.createElement('div');
  actions.className='actions';
@@ -1072,7 +1109,8 @@ function createStoredVideoCard(record){
  /* Profile shortcut stays at the TOP of the vertical action rail. */
  actions.append(profile,like,comment,copy,share);
  info.append(heading,meta);
- if(caption.textContent) info.appendChild(caption);
+ if(captionText) info.appendChild(caption);
+ if(hashtagList.childElementCount) info.appendChild(hashtagList);
  info.appendChild(actions);
  card.append(reel,info);
 
