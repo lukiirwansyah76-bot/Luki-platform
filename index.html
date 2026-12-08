@@ -866,11 +866,15 @@ async function deleteUploadedVideo(button){
    const auth=await client.auth.getUser();
    if(auth.error) throw auth.error;
    if(!auth.data.user) throw new Error('Silakan login kembali.');
+   // Delete the database row first and verify ownership through RLS.
+   const deleted=await client.from('luki_videos').delete()
+    .eq('id',id).eq('user_id',auth.data.user.id)
+    .select('id').maybeSingle();
+   if(deleted.error) throw deleted.error;
+   if(!deleted.data) throw new Error('Video tidak ditemukan atau bukan milik akun ini.');
+   // Remove the cloud object only after the owned row was confirmed deleted.
    const removed=await client.storage.from('luki-videos').remove([path]);
    if(removed.error) throw removed.error;
-   const deleted=await client.from('luki_videos').delete()
-    .eq('id',id).eq('user_id',auth.data.user.id);
-   if(deleted.error) throw deleted.error;
    await deleteVideoRecord(id).catch(()=>{});
   }else if(id && id.startsWith('upload-')){
    await deleteVideoRecord(id);
