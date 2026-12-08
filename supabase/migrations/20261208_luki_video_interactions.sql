@@ -64,3 +64,10 @@ using (
   or exists (select 1 from public.luki_videos v
              where v.id = video_id and v.user_id = auth.uid())
 );
+
+-- Pastikan Data API memiliki hak SQL; RLS tetap membatasi baris yang boleh diakses.
+grant usage on schema public to anon, authenticated;
+grant select, insert, delete on table public.luki_video_likes to authenticated;
+grant select on table public.luki_video_likes to anon;
+grant select, insert, delete on table public.luki_video_comments to authenticated;
+grant select on table public.luki_video_comments to anon;
