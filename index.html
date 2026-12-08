@@ -1053,7 +1053,7 @@ function createStoredVideoCard(record){
  if(record.storagePath) card.dataset.storagePath=record.storagePath;
  video.controls=false;
  video.playsInline=true;
- video.muted=true;
+ video.muted=false;
  video.loop=true;
  video.autoplay=true;
  video.preload='metadata';
@@ -1091,20 +1091,6 @@ function createStoredVideoCard(record){
  });
  reel.appendChild(video);
 
- const soundButton=document.createElement('button');
- soundButton.type='button';
- soundButton.className='luki-sound-toggle';
- soundButton.textContent='🔇 Suara';
- soundButton.setAttribute('aria-label','Nyalakan suara video');
- soundButton.onclick=(event)=>{
-  event.preventDefault();
-  event.stopPropagation();
-  video.muted=!video.muted;
-  soundButton.textContent=video.muted?'🔇 Suara':'🔊 Suara ON';
-  soundButton.setAttribute('aria-label',video.muted?'Nyalakan suara video':'Matikan suara video');
-  if(!video.muted) video.play().catch(()=>{});
- };
- card.appendChild(soundButton);
 
  if('IntersectionObserver' in window){
   if(!window.lukiVideoObserver){
@@ -1363,7 +1349,7 @@ function openSharedVideoFromUrl(){
  document.querySelectorAll('#videoFeed article.video').forEach(item=>item.querySelector('video')?.pause());
  card.scrollIntoView({behavior:'smooth',block:'start'});
  const media=card.querySelector('video');
- if(media){media.muted=true;media.play().catch(()=>{});}
+ if(media){media.muted=false;media.play().catch(()=>{});}
  if(status)status.textContent='Video yang dibagikan berhasil dibuka.';
 }
 function openVideoProfile(){
