@@ -991,6 +991,57 @@ body.luki-video-home footer a,body.luki-video-home footer button{font-size:17px!
  }
  body.luki-video-home #videoFeed article.video .reel-info .actions .luki-action-icon{font-size:34px!important;}
 }
+
+
+/* HOTFIX: force video details to render independently of app-mode body classes */
+#videoFeed article.video .reel-info{
+ position:absolute!important;inset:0!important;display:block!important;
+ width:100%!important;height:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:0!important;background:transparent!important;
+ overflow:visible!important;z-index:20!important;pointer-events:none!important;
+}
+#videoFeed article.video .reel-info .luki-video-description{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ position:absolute!important;left:14px!important;right:108px!important;bottom:20px!important;
+ z-index:22!important;box-sizing:border-box!important;
+ max-height:52%!important;overflow-y:auto!important;
+ padding:16px 14px 18px!important;border-radius:16px!important;
+ background:rgba(0,0,0,.88)!important;border:1px solid rgba(255,255,255,.35)!important;
+ color:#fff!important;text-align:left!important;pointer-events:auto!important;
+}
+#videoFeed article.video .reel-info .luki-video-description .luki-video-title{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ color:#fff!important;font-size:28px!important;line-height:1.25!important;
+ font-weight:950!important;margin:0 0 9px!important;
+}
+#videoFeed article.video .reel-info .luki-video-description .luki-video-meta{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ color:#ffe39a!important;font-size:19px!important;line-height:1.4!important;
+ font-weight:850!important;margin:0 0 10px!important;
+}
+#videoFeed article.video .reel-info .luki-video-description .luki-video-caption{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ color:#fff!important;font-size:22px!important;line-height:1.5!important;
+ font-weight:700!important;margin:0!important;white-space:pre-wrap!important;
+ overflow-wrap:anywhere!important;-webkit-line-clamp:unset!important;
+}
+#videoFeed article.video .reel-info .actions{
+ position:absolute!important;top:58px!important;right:6px!important;bottom:auto!important;
+ z-index:25!important;pointer-events:auto!important;
+}
+#videoFeed article.video .reel-info .actions button.luki-social-action{
+ width:78px!important;min-width:78px!important;min-height:70px!important;
+ font-size:16px!important;font-weight:900!important;
+}
+@media(max-width:390px){
+ #videoFeed article.video .reel-info .luki-video-description{
+  left:9px!important;right:94px!important;bottom:16px!important;
+  max-height:50%!important;padding:13px 11px 15px!important;
+ }
+ #videoFeed article.video .reel-info .luki-video-description .luki-video-title{font-size:24px!important;}
+ #videoFeed article.video .reel-info .luki-video-description .luki-video-meta{font-size:17px!important;}
+ #videoFeed article.video .reel-info .luki-video-description .luki-video-caption{font-size:19px!important;}
+}
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -1393,8 +1444,8 @@ function createStoredVideoCard(record){
  meta.textContent='Creator Upload · LUKI PLATFORM';
  const caption=document.createElement('p');
  caption.className='luki-video-caption';
- const captionText=String(record.caption||'').trim();
- caption.textContent=captionText;
+ const captionText=String(record.caption||record.description||record.caption_text||'').trim();
+ caption.textContent=captionText||'Deskripsi belum ditambahkan oleh kreator.';
  const hashtagList=document.createElement('div');
  hashtagList.className='luki-hashtag-list';
  const hashtags=captionText.match(/#[\p{L}\p{N}_]+/gu)||[];
