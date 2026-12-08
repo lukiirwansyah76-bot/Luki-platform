@@ -342,20 +342,7 @@ footer a{font-size:13px}
  font-size:12px;
 }
 #videoFeed article.video .reel-info .actions button.liked{background:#c12868;}
-#videoFeed article.video .video-comments{
- position:absolute;
- z-index:4;
- left:12px;
- right:76px;
- bottom:104px;
- max-height:22%;
- overflow:auto;
- padding:8px 10px;
- border-radius:12px;
- background:rgba(0,0,0,.48);
- font-size:12px;
- pointer-events:auto;
-}
+
 #videoFeed article.video .video-comments p{margin:5px 0;font-size:12px;}
 #videoFeed article.video>button{position:absolute;z-index:5;top:12px;left:12px;}
 #videoFeed article.video .video-load-error{position:absolute;z-index:6;top:50%;left:12px;right:12px;text-align:center;}
@@ -428,7 +415,7 @@ body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
 #videoFeed article.video .reel-info .actions button.luki-social-action{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:78px;min-width:78px;height:70px;min-height:70px;padding:5px 3px;border:1px solid rgba(255,255,255,.7);border-radius:16px;background:rgba(8,12,18,.94);color:#fff;font-size:15px;line-height:1.12;font-weight:900;touch-action:manipulation;}
 #videoFeed article.video .reel-info .actions .luki-action-icon{display:block;font-size:31px;line-height:1;}
 #videoFeed article.video .reel-info .actions button.like-action.liked{background:#b51f59;}
-#videoFeed article.video .video-comments{position:absolute;top:14px;left:14px;right:104px;bottom:auto;z-index:15;max-height:20%;overflow:auto;box-sizing:border-box;padding:10px 12px;border-radius:13px;background:rgba(0,0,0,.78);color:#fff;font-size:17px;line-height:1.4;pointer-events:auto;}
+
 #videoFeed article.video .video-comments strong{display:block;font-size:18px;}
 #videoFeed article.video .video-comments p{margin:5px 0;font-size:16px;line-height:1.35;}
 #videoFeed article.video .reel .luki-sound-toggle{display:flex;align-items:center;justify-content:center;position:absolute;top:82px;right:12px;left:auto;bottom:auto;z-index:60;visibility:visible;opacity:1;min-width:108px;min-height:48px;padding:9px 13px;border:2px solid #fff;border-radius:24px;background:rgba(5,10,18,.96);color:#fff;font-size:17px;font-weight:900;line-height:1.1;pointer-events:auto;}
@@ -441,7 +428,7 @@ body.luki-video-home #feed>h2{padding:0 16px;margin-bottom:8px;}
  #videoFeed article.video .reel-info .actions{right:5px;gap:7px;}
  #videoFeed article.video .reel-info .actions button.luki-social-action{width:70px;min-width:70px;height:62px;min-height:62px;font-size:13px;}
  #videoFeed article.video .reel-info .actions .luki-action-icon{font-size:28px;}
- #videoFeed article.video .video-comments{left:9px;right:91px;}
+ 
 }
 
 
@@ -452,7 +439,7 @@ body.luki-video-home .luki-search-panel{position:absolute!important;top:8px;left
 body.luki-video-home .luki-search-panel input{min-height:40px!important;font-size:16px!important;}
 body.luki-video-home .luki-search-panel p,
 body.luki-video-home .luki-search-panel small{display:none!important;}
-body.luki-video-home #videoFeed article.video .video-comments{top:66px!important;}
+
 
 
 /* LUKI PLATFORM — FINAL MOBILE REEL GEOMETRY */
@@ -468,7 +455,7 @@ body.luki-video-home #videoFeed article.video .video-comments{top:66px!important
  body.luki-video-home .luki-search-panel{position:absolute!important;top:8px!important;left:10px!important;right:10px!important;z-index:35!important;margin:0!important;padding:7px 9px!important;border:1px solid rgba(255,255,255,.3)!important;border-radius:12px!important;background:rgba(5,10,18,.9)!important;backdrop-filter:blur(8px);}
  body.luki-video-home .luki-search-panel input{min-height:40px!important;margin:0!important;font-size:16px!important;}
  body.luki-video-home .luki-search-panel p{display:block!important;margin:4px 2px 0!important;font-size:12px!important;line-height:1.3!important;color:#e7edf5!important;}
- body.luki-video-home #videoFeed article.video .video-comments{top:78px!important;left:10px!important;right:94px!important;bottom:auto!important;max-height:17%!important;}
+ 
  body.luki-video-home footer{position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:60!important;min-height:68px!important;height:68px!important;padding:6px 3px!important;}
  body.luki-video-home footer a{min-height:54px!important;padding:5px 4px!important;font-size:14px!important;}
 }
@@ -554,7 +541,7 @@ body.luki-video-home .luki-search-panel p{
   z-index:40!important;transform:none!important;
   display:flex!important;flex-direction:column!important;align-items:center!important;
  }
- body.luki-video-home #videoFeed article.video .video-comments{top:142px!important;z-index:30!important;}
+ 
 }
 @media(max-width:390px){
  body.luki-video-home #videoFeed article.video .reel .luki-sound-toggle{
@@ -595,6 +582,26 @@ body.luki-video-home .luki-search-panel p{
  #videoFeed article.video>.luki-sound-toggle{top:80px!important;right:9px!important;min-width:108px!important;height:48px!important;min-height:48px!important;font-size:16px!important;}
 }
 
+
+/* LUKI COMMENTS — satu posisi tetap; jangan ditimpa selector responsif lain */
+#videoFeed article.video .video-comments{
+ position:absolute!important;
+ top:78px!important;
+ bottom:auto!important;
+ left:14px!important;
+ right:104px!important;
+ z-index:30!important;
+ max-height:17%!important;
+ overflow:auto!important;
+ box-sizing:border-box!important;
+ padding:10px 12px!important;
+ border-radius:13px!important;
+ background:rgba(0,0,0,.82)!important;
+ color:#fff!important;
+ font-size:16px!important;
+ line-height:1.35!important;
+ pointer-events:auto!important;
+}
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -883,6 +890,41 @@ async function deleteVideoRecord(id){
  });
 }
 
+function syncActiveVideoComments(){
+ const feed=document.getElementById('videoFeed');
+ if(!feed)return;
+ const cards=Array.from(feed.querySelectorAll('article.video'));
+ if(!cards.length)return;
+ const feedRect=feed.getBoundingClientRect();
+ const center=feedRect.top+feedRect.height/2;
+ let active=null;
+ let bestDistance=Infinity;
+ cards.forEach(card=>{
+  const rect=card.getBoundingClientRect();
+  const visible=Math.max(0,Math.min(rect.bottom,feedRect.bottom)-Math.max(rect.top,feedRect.top));
+  const distance=Math.abs((rect.top+rect.bottom)/2-center);
+  const panel=card.querySelector('.video-comments');
+  if(panel)panel.style.display='none';
+  if(visible>=feedRect.height*0.5 && distance<bestDistance){
+   bestDistance=distance;
+   active=card;
+  }
+ });
+ if(active){
+  const panel=active.querySelector('.video-comments');
+  if(panel)panel.style.display='';
+ }
+}
+
+function bindVideoCommentVisibility(){
+ const feed=document.getElementById('videoFeed');
+ if(!feed || feed.dataset.commentVisibilityBound==='1')return;
+ feed.dataset.commentVisibilityBound='1';
+ feed.addEventListener('scroll',syncActiveVideoComments,{passive:true});
+ window.addEventListener('resize',syncActiveVideoComments,{passive:true});
+ requestAnimationFrame(syncActiveVideoComments);
+}
+
 function createStoredVideoCard(record){
  const card=document.createElement('article');
  card.className='video';
@@ -963,10 +1005,8 @@ function createStoredVideoCard(record){
     entries.forEach(entry=>{
      const media=entry.target;
      const card=media.closest('article.video');
-     const commentsPanel=card&&card.querySelector('.video-comments');
      const isActive=entry.isIntersecting && entry.intersectionRatio>=0.65;
-     // Komentar hanya tampil pada kartu yang sedang aktif di layar.
-     if(commentsPanel) commentsPanel.style.display=isActive?'':'none';
+     syncActiveVideoComments();
      if(isActive && !document.hidden){
       // Hanya satu video yang boleh berjalan agar audio dan pemakaian data terkendali.
       document.querySelectorAll('#videoFeed article.video video').forEach(other=>{
@@ -1071,6 +1111,7 @@ function createStoredVideoCard(record){
  card.append(reel,info);
 
  renderVideoComments(card);
+ bindVideoCommentVisibility();
  return card;
 }
 
