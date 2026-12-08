@@ -595,25 +595,6 @@ body.luki-video-home .luki-search-panel p{
  #videoFeed article.video>.luki-sound-toggle{top:80px!important;right:9px!important;min-width:108px!important;height:48px!important;min-height:48px!important;font-size:16px!important;}
 }
 
-
-/* KOMENTAR PER VIDEO — dibatasi oleh kartu video masing-masing */
-@media(max-width:759px){
- body.luki-video-home #videoFeed article.video{isolation:isolate!important;}
- body.luki-video-home #videoFeed article.video>.video-comments{
-  position:absolute!important;top:146px!important;left:12px!important;right:104px!important;bottom:auto!important;
-  z-index:32!important;display:block!important;max-height:clamp(64px,16vh,150px)!important;
-  overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;
-  padding:9px 11px!important;border:1px solid rgba(255,255,255,.22)!important;border-radius:12px!important;
-  background:rgba(0,0,0,.82)!important;color:#fff!important;font-size:14px!important;line-height:1.35!important;
-  overscroll-behavior:contain!important;
- }
- body.luki-video-home #videoFeed article.video>.video-comments strong{display:block!important;font-size:15px!important;}
- body.luki-video-home #videoFeed article.video>.video-comments p{margin:5px 0!important;font-size:14px!important;line-height:1.35!important;}
-}
-@media(max-width:390px){
- body.luki-video-home #videoFeed article.video>.video-comments{top:140px!important;left:9px!important;right:92px!important;max-height:15vh!important;}
-}
-
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -1266,13 +1247,13 @@ function saveVideoState(card,state){
 }
 
 async function renderVideoComments(card){
- if(!card)return;
- // Overlay komentar dimiliki langsung oleh kartu video terkait.
- let box=card.querySelector(':scope > .video-comments');
+ const info=card.querySelector('.reel-info');
+ if(!info)return;
+ let box=info.querySelector('.video-comments');
  if(!box){
   box=document.createElement('div');
   box.className='video-comments';
-  card.appendChild(box);
+  info.appendChild(box);
  }
  const client=window.lukiSupabase;
  const videoId=card.dataset.videoId;
