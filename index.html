@@ -470,6 +470,28 @@ body.luki-video-home #videoFeed article.video .reel video{
  object-position:center center;
 }
 body.luki-video-home footer{z-index:20;}
+ 
+/* Large, easy-to-tap video social controls */
+body.luki-video-home #videoFeed article.video .reel-info .actions{
+ right:10px;bottom:18px;gap:12px;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+ width:78px;min-width:78px;min-height:76px;padding:7px 4px;
+ border-radius:18px;color:#fff;background:rgba(12,14,20,.9);
+ border:1px solid rgba(255,255,255,.45);box-shadow:0 2px 10px rgba(0,0,0,.35);
+ font-size:13px;line-height:1.1;font-weight:800;touch-action:manipulation;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions .luki-action-icon{
+ display:block;font-size:29px;line-height:1;font-weight:900;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions button.like-action.liked{background:#b51f59;}
+body.luki-video-home #videoFeed article.video .reel-info{padding-right:100px;}
+body.luki-video-home #videoFeed article.video .video-comments{right:100px;}
+@media(max-width:380px){
+ body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{width:70px;min-width:70px;min-height:68px;font-size:12px;}
+ body.luki-video-home #videoFeed article.video .reel-info .actions .luki-action-icon{font-size:26px;}
+}
 /* MOBILE TOUCH CONTROLS: larger Like, Comment and comment text */
 body.luki-video-home #videoFeed article.video .reel-info{
  padding:64px 92px 28px 18px;
@@ -869,11 +891,28 @@ function createStoredVideoCard(record){
  like.onclick=()=>likeVideo(like);
 
  const comment=document.createElement('button');
- comment.className='secondary comment-action';
- comment.textContent='Comment';
+ comment.className='secondary comment-action luki-social-action';
+ comment.innerHTML='<span class="luki-action-icon">💬</span><span>Komentar</span>';
  comment.onclick=()=>commentVideo(comment);
+ like.innerHTML='<span class="luki-action-icon">♥</span><span>Like</span>';
+ like.className='luki-social-action like-action';
 
- actions.append(like,comment);
+ const copy=document.createElement('button');
+ copy.className='luki-social-action';
+ copy.innerHTML='<span class="luki-action-icon">⧉</span><span>Salin</span>';
+ copy.onclick=()=>copyVideoLink(card,copy);
+
+ const share=document.createElement('button');
+ share.className='luki-social-action';
+ share.innerHTML='<span class="luki-action-icon">↗</span><span>Bagikan</span>';
+ share.onclick=()=>shareVideoCard(card,share);
+
+ const profile=document.createElement('button');
+ profile.className='luki-social-action';
+ profile.innerHTML='<span class="luki-action-icon">👤</span><span>Profil</span>';
+ profile.onclick=()=>openVideoProfile();
+
+ actions.append(like,comment,copy,share,profile);
  info.append(heading,meta);
  if(caption.textContent) info.appendChild(caption);
  info.appendChild(actions);
@@ -979,6 +1018,27 @@ function syncVideoDeleteControls(){
    button.hidden=!window.lukiCurrentUserId || !card.dataset.ownerId || card.dataset.ownerId!==window.lukiCurrentUserId;
   }
  });
+}
+
+async function copyVideoLink(card,button){
+ const url=location.origin+location.pathname+'?video='+encodeURIComponent(card.dataset.videoId||'');
+ try{await navigator.clipboard.writeText(url);button.querySelector('span:last-child').textContent='Tersalin!';}
+ catch(error){window.prompt('Salin tautan video ini:',url);}
+}
+async function shareVideoCard(card,button){
+ const url=location.origin+location.pathname+'?video='+encodeURIComponent(card.dataset.videoId||'');
+ const title=card.querySelector('.reel-info strong')?.textContent||'Video LUKI PLATFORM';
+ try{
+  if(navigator.share){await navigator.share({title,text:'Lihat video ini di LUKI PLATFORM',url});}
+  else if(navigator.clipboard){await navigator.clipboard.writeText(url);button.querySelector('span:last-child').textContent='Tautan disalin';}
+  else{window.prompt('Bagikan tautan video ini:',url);}
+ }catch(error){if(error && error.name!=='AbortError')window.prompt('Salin tautan video ini:',url);}
+}
+function openVideoProfile(){
+ const link=document.querySelector('footer a[href="#creator"]');
+ if(link){link.click();return;}
+ const section=document.getElementById('creator');
+ if(section){section.hidden=false;section.scrollIntoView({behavior:'smooth'});}
 }
 
 function getVideoState(card){
