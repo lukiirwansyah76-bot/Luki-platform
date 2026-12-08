@@ -644,6 +644,20 @@ body.luki-video-home .luki-search-panel p{
  #videoFeed article.video>.reel-info>.video-comments{left:8px!important;right:80px!important;top:135px!important;}
 }
 
+
+
+/* BHA-BHAN TIKTOK-STYLE HOME HEADER — overlay only, keeps existing reel geometry */
+body.luki-video-home #feed .bha-feed-tabs{position:absolute;z-index:38;top:10px;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:20px;width:max-content;max-width:calc(100% - 24px);padding:7px 14px;border-radius:24px;background:rgba(5,8,14,.62);backdrop-filter:blur(10px);color:rgba(255,255,255,.76);font-size:14px;font-weight:800;white-space:nowrap;pointer-events:none;}
+body.luki-video-home #feed .bha-feed-tab{position:relative;padding:5px 1px;text-shadow:0 1px 5px rgba(0,0,0,.8);}
+body.luki-video-home #feed .bha-feed-tab.active{color:#fff;}
+body.luki-video-home #feed .bha-feed-tab.active:after{content:"";position:absolute;left:20%;right:20%;bottom:-3px;height:2px;border-radius:2px;background:#fff;}
+body.luki-video-home .luki-search-panel{top:57px!important;left:auto!important;right:10px!important;width:42px!important;height:40px!important;padding:0!important;border:0!important;border-radius:22px!important;background:rgba(5,8,14,.62)!important;backdrop-filter:blur(10px);overflow:hidden;}
+body.luki-video-home .luki-search-row{min-height:40px!important;padding:0!important;border:0!important;background:transparent!important;}
+body.luki-video-home .luki-search-icon{width:42px;height:40px;display:grid;place-items:center;font-size:22px;color:#fff;}
+body.luki-video-home #lukiVideoSearch{display:none!important;}
+body.luki-video-home #lukiVideoSearchClear,body.luki-video-home #lukiVideoSearchStatus{display:none!important;}
+@media(max-width:390px){body.luki-video-home #feed .bha-feed-tabs{gap:15px;font-size:13px;padding:6px 11px;}body.luki-video-home .luki-search-panel{top:58px!important;}}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -790,6 +804,7 @@ body.luki-video-home .luki-search-panel p{
 
 <section id="feed">
  <h2>Short Video Feed</h2>
+ <div class="bha-feed-tabs" id="bhaFeedTabs" aria-label="Pilihan feed"><span class="bha-feed-tab">Mengikuti</span><span class="bha-feed-tab active">Untuk Anda</span><span class="bha-feed-tab">LIVE</span></div>
  <div class="luki-search-panel" role="search" aria-label="Cari video dan kreator">
   <div class="luki-search-row">
    <span class="luki-search-icon" aria-hidden="true">⌕</span>
