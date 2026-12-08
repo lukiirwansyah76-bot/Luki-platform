@@ -993,6 +993,54 @@ body.luki-video-home footer a,body.luki-video-home footer button{font-size:17px!
 }
 
 
+/* TIKTOK-STYLE VIDEO DETAILS: readable bottom caption + expand */
+#videoFeed article.video .reel-info .luki-video-description{
+ position:absolute!important;left:14px!important;right:104px!important;bottom:22px!important;
+ width:auto!important;max-height:42vh!important;overflow-y:auto!important;
+ padding:16px 15px 14px!important;border-radius:16px!important;
+ background:linear-gradient(180deg,rgba(8,9,12,.76),rgba(0,0,0,.94))!important;
+ border:1px solid rgba(255,255,255,.24)!important;
+}
+#videoFeed article.video .reel-info .luki-video-description .luki-video-title{
+ font-size:27px!important;line-height:1.2!important;margin:0 0 8px!important;
+}
+#videoFeed article.video .reel-info .luki-video-description .luki-video-meta{
+ font-size:18px!important;margin:0 0 9px!important;
+}
+#videoFeed article.video .reel-info .luki-video-description .luki-video-caption{
+ font-size:21px!important;line-height:1.42!important;
+ display:-webkit-box!important;-webkit-box-orient:vertical!important;
+ -webkit-line-clamp:5!important;overflow:hidden!important;
+}
+#videoFeed article.video .reel-info .luki-video-description.is-expanded{
+ max-height:72vh!important;
+}
+#videoFeed article.video .reel-info .luki-video-description.is-expanded .luki-video-caption{
+ display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;
+}
+#videoFeed article.video .reel-info .luki-description-more{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ margin-top:10px!important;padding:8px 13px!important;min-height:38px!important;
+ border:1px solid rgba(255,255,255,.42)!important;border-radius:20px!important;
+ background:rgba(255,255,255,.16)!important;color:#fff!important;
+ font-size:16px!important;font-weight:900!important;pointer-events:auto!important;
+}
+#videoFeed article.video .reel-info .luki-hashtag-list{
+ display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin-top:9px!important;
+}
+#videoFeed article.video .reel-info .luki-hashtag{
+ font-size:16px!important;font-weight:850!important;
+}
+@media(max-width:390px){
+ #videoFeed article.video .reel-info .luki-video-description{
+  left:8px!important;right:90px!important;bottom:15px!important;
+  max-height:43vh!important;padding:13px 11px!important;
+ }
+ #videoFeed article.video .reel-info .luki-video-description .luki-video-title{font-size:24px!important;}
+ #videoFeed article.video .reel-info .luki-video-description .luki-video-meta{font-size:16px!important;}
+ #videoFeed article.video .reel-info .luki-video-description .luki-video-caption{font-size:19px!important;}
+ #videoFeed article.video .reel-info .luki-description-more{font-size:15px!important;}
+}
 /* HOTFIX: force video details to render independently of app-mode body classes */
 #videoFeed article.video .reel-info{
  position:absolute!important;inset:0!important;display:block!important;
@@ -1490,14 +1538,23 @@ function createStoredVideoCard(record){
  const description=document.createElement('div');
  description.className='luki-video-description';
  description.append(heading,meta);
- if(captionText){
-  description.appendChild(caption);
- }else{
-  caption.textContent='Belum ada deskripsi video.';
-  caption.classList.add('luki-caption-empty');
-  description.appendChild(caption);
- }
+ caption.textContent=captionText||'Kreator belum menambahkan deskripsi untuk video ini.';
+ if(!captionText) caption.classList.add('luki-caption-empty');
+ description.appendChild(caption);
  if(hashtagList.childElementCount) description.appendChild(hashtagList);
+ const more=document.createElement('button');
+ more.type='button';
+ more.className='luki-description-more';
+ more.textContent='Selengkapnya';
+ more.setAttribute('aria-expanded','false');
+ more.onclick=(event)=>{
+  event.preventDefault();
+  event.stopPropagation();
+  const expanded=description.classList.toggle('is-expanded');
+  more.textContent=expanded?'Lebih sedikit':'Selengkapnya';
+  more.setAttribute('aria-expanded',String(expanded));
+ };
+ description.appendChild(more);
  info.append(description,actions);
  card.append(reel,info);
 
