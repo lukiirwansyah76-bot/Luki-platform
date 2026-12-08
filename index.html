@@ -563,6 +563,30 @@ body.luki-video-home .luki-search-panel p{
  body.luki-video-home #videoFeed article.video .reel-info .actions{top:59%!important;right:4px!important;}
 }
 
+
+/* FINAL POSITION FIX: social action rail turun ke kanan bawah */
+body.luki-video-home #videoFeed article.video .reel-info .actions{
+ position:absolute!important;
+ top:auto!important;
+ bottom:118px!important;
+ right:8px!important;
+ left:auto!important;
+ transform:none!important;
+ z-index:40!important;
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:center!important;
+ gap:9px!important;
+}
+@media(max-width:390px){
+ body.luki-video-home #videoFeed article.video .reel-info .actions{
+  top:auto!important;
+  bottom:108px!important;
+  right:4px!important;
+  transform:none!important;
+ }
+}
+
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
