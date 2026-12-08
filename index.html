@@ -1068,13 +1068,25 @@ function createStoredVideoCard(record){
    window.lukiVideoObserver=new IntersectionObserver(entries=>{
     entries.forEach(entry=>{
      const media=entry.target;
-     if(entry.isIntersecting && entry.intersectionRatio>=0.65){
+     if(entry.isIntersecting && entry.intersectionRatio>=0.65 && !document.hidden){
+      // Hanya satu video yang boleh berjalan agar audio dan pemakaian data terkendali.
+      document.querySelectorAll('#videoFeed article.video video').forEach(other=>{
+       if(other!==media)other.pause();
+      });
       media.play().catch(()=>{});
      }else{
       media.pause();
      }
     });
    },{threshold:[0,0.25,0.65,1]});
+   if(!window.lukiVideoVisibilityBound){
+    window.lukiVideoVisibilityBound=true;
+    document.addEventListener('visibilitychange',()=>{
+     if(document.hidden){
+      document.querySelectorAll('#videoFeed article.video video').forEach(media=>media.pause());
+     }
+    });
+   }
   }
   window.lukiVideoObserver.observe(video);
  }
