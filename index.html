@@ -2275,5 +2275,67 @@ function applyLukiVideoSearch(){
 
 </script>
 
+
+
+<script>
+/* LUKI_PINCH_RETURN_FIX_V1: temporary two-finger video zoom; restore on release */
+(function initLukiPinchReturn(){
+  function setup(){
+    const feed=document.getElementById('videoFeed');
+    if(!feed || feed.dataset.pinchReturnReady==='1') return;
+    feed.dataset.pinchReturnReady='1';
+    feed.style.touchAction='pan-y';
+    let targetVideo=null;
+    let startDistance=0;
+    function distance(a,b){
+      return Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY);
+    }
+    function reset(){
+      if(targetVideo){
+        const video=targetVideo;
+        video.style.transition='transform 160ms ease-out';
+        video.style.transform='scale(1)';
+        const clear=()=>{
+          video.style.transition='';
+          video.style.transform='';
+          video.style.transformOrigin='';
+        };
+        video.addEventListener('transitionend',clear,{once:true});
+      }
+      targetVideo=null;
+      startDistance=0;
+    }
+    feed.addEventListener('touchstart',function(event){
+      if(event.touches.length!==2) return;
+      const article=event.target.closest('article.video');
+      const video=article && article.querySelector('.reel video');
+      if(!video) return;
+      targetVideo=video;
+      startDistance=distance(event.touches[0],event.touches[1]);
+      if(!startDistance){targetVideo=null;return;}
+      const rect=video.getBoundingClientRect();
+      const midX=(event.touches[0].clientX+event.touches[1].clientX)/2;
+      const midY=(event.touches[0].clientY+event.touches[1].clientY)/2;
+      const x=Math.max(0,Math.min(100,((midX-rect.left)/rect.width)*100));
+      const y=Math.max(0,Math.min(100,((midY-rect.top)/rect.height)*100));
+      video.style.transition='none';
+      video.style.transformOrigin=x+'% '+y+'%';
+    },{passive:true});
+    feed.addEventListener('touchmove',function(event){
+      if(!targetVideo || event.touches.length!==2) return;
+      if(event.cancelable) event.preventDefault();
+      const scale=Math.max(1,Math.min(3,distance(event.touches[0],event.touches[1])/startDistance));
+      targetVideo.style.transform='scale('+scale.toFixed(3)+')';
+    },{passive:false});
+    feed.addEventListener('touchend',function(event){
+      if(targetVideo && event.touches.length<2) reset();
+    },{passive:true});
+    feed.addEventListener('touchcancel',reset,{passive:true});
+  }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',setup,{once:true});
+  else setup();
+})();
+</script>
+
 </body>
 </html>
