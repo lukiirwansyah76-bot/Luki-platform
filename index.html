@@ -916,6 +916,81 @@ body.luki-video-home footer a,body.luki-video-home footer button{
  #videoFeed article.video .reel-info .luki-video-meta{font-size:16px!important;}
  #videoFeed article.video .reel-info .luki-video-caption{font-size:18px!important;line-height:1.45!important;}
 }
+
+
+/* LUKI FINAL UI FIX — independent description panel + genuinely larger text */
+body.luki-video-home #videoFeed article.video .reel-info{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ box-sizing:border-box!important;display:block!important;
+ padding:0!important;background:transparent!important;overflow:visible!important;
+ z-index:8!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-video-description{
+ position:absolute!important;left:16px!important;right:112px!important;bottom:22px!important;
+ z-index:10!important;display:block!important;box-sizing:border-box!important;
+ max-height:48%!important;overflow-y:auto!important;overscroll-behavior:contain!important;
+ padding:18px 16px 20px!important;border-radius:18px!important;
+ background:linear-gradient(0deg,rgba(0,0,0,.97),rgba(0,0,0,.88) 78%,rgba(0,0,0,.55))!important;
+ border:1px solid rgba(255,255,255,.18)!important;
+ text-align:left!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-video-title{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ margin:0 0 10px!important;color:#fff!important;
+ font-size:29px!important;line-height:1.25!important;font-weight:950!important;
+ text-shadow:0 2px 8px #000!important;overflow-wrap:anywhere!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-video-meta{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ margin:0 0 12px!important;color:#ffe39a!important;
+ font-size:19px!important;line-height:1.4!important;font-weight:850!important;
+ text-shadow:0 2px 7px #000!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-video-caption{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ margin:0!important;color:#fff!important;
+ font-size:22px!important;line-height:1.5!important;font-weight:650!important;
+ white-space:pre-wrap!important;overflow-wrap:anywhere!important;
+ -webkit-line-clamp:unset!important;overflow:visible!important;
+ text-shadow:0 2px 7px #000!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-caption-empty{
+ color:#d6d6d6!important;font-size:17px!important;font-style:italic!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .luki-hashtag-list{margin-top:12px!important;gap:8px!important;}
+body.luki-video-home #videoFeed article.video .reel-info .luki-hashtag{font-size:17px!important;font-weight:900!important;}
+body.luki-video-home #videoFeed article.video .reel-info .actions{
+ position:absolute!important;top:clamp(66px,10dvh,96px)!important;bottom:auto!important;
+ right:8px!important;left:auto!important;z-index:15!important;
+ display:flex!important;flex-direction:column!important;gap:9px!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{
+ width:82px!important;min-width:82px!important;height:78px!important;min-height:78px!important;
+ font-size:18px!important;line-height:1.2!important;font-weight:900!important;
+}
+body.luki-video-home #videoFeed article.video .reel-info .actions .luki-action-icon{font-size:38px!important;}
+body.luki-video-home .luki-search-panel{padding:14px!important;}
+body.luki-video-home #lukiVideoSearch{font-size:19px!important;min-height:58px!important;}
+body.luki-video-home #lukiVideoSearch::placeholder{font-size:17px!important;}
+body.luki-video-home #lukiVideoSearchStatus{font-size:17px!important;line-height:1.5!important;}
+body.luki-video-home #videoFeed article.video .video-comments{font-size:18px!important;line-height:1.5!important;}
+body.luki-video-home #videoFeed article.video .video-comments strong{font-size:20px!important;}
+body.luki-video-home #videoFeed article.video .video-comments p{font-size:18px!important;}
+body.luki-video-home footer a,body.luki-video-home footer button{font-size:17px!important;}
+@media(max-width:390px){
+ body.luki-video-home #videoFeed article.video .reel-info .luki-video-description{
+  left:10px!important;right:96px!important;bottom:18px!important;
+  max-height:46%!important;padding:14px 12px 16px!important;border-radius:15px!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info .luki-video-title{font-size:25px!important;}
+ body.luki-video-home #videoFeed article.video .reel-info .luki-video-meta{font-size:17px!important;}
+ body.luki-video-home #videoFeed article.video .reel-info .luki-video-caption{font-size:19px!important;line-height:1.45!important;}
+ body.luki-video-home #videoFeed article.video .reel-info .actions{top:58px!important;right:5px!important;gap:7px!important;}
+ body.luki-video-home #videoFeed article.video .reel-info .actions button.luki-social-action{
+  width:76px!important;min-width:76px!important;height:70px!important;min-height:70px!important;font-size:16px!important;
+ }
+ body.luki-video-home #videoFeed article.video .reel-info .actions .luki-action-icon{font-size:34px!important;}
+}
 </style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
@@ -1361,10 +1436,18 @@ function createStoredVideoCard(record){
 
  /* Profile shortcut stays at the TOP of the vertical action rail. */
  actions.append(profile,like,comment,copy,share);
- info.append(heading,meta);
- if(captionText) info.appendChild(caption);
- if(hashtagList.childElementCount) info.appendChild(hashtagList);
- info.appendChild(actions);
+ const description=document.createElement('div');
+ description.className='luki-video-description';
+ description.append(heading,meta);
+ if(captionText){
+  description.appendChild(caption);
+ }else{
+  caption.textContent='Belum ada deskripsi video.';
+  caption.classList.add('luki-caption-empty');
+  description.appendChild(caption);
+ }
+ if(hashtagList.childElementCount) description.appendChild(hashtagList);
+ info.append(description,actions);
  card.append(reel,info);
 
  renderVideoComments(card);
