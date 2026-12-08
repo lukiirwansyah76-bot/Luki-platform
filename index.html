@@ -1021,7 +1021,8 @@ function createStoredVideoCard(record){
  profile.innerHTML='<span class="luki-action-icon">👤</span><span>Profil</span>';
  profile.onclick=()=>openVideoProfile();
 
- actions.append(like,comment,copy,share,profile);
+ /* Profile shortcut stays at the TOP of the vertical action rail. */
+ actions.append(profile,like,comment,copy,share);
  info.append(heading,meta);
  if(caption.textContent) info.appendChild(caption);
  info.appendChild(actions);
