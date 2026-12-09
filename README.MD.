@@ -1,43 +1,58 @@
-# LUKI PLATFORM
+# BHA-BHAN
 
-**LUKI DIGITAL VISION · V1.8**
-
-Creator video platform berbasis GitHub Pages dan Supabase.
+**Platform video dan komunitas kreator · by LUKI DIGITAL VISION**
 
 - **Website:** https://lukiirwansyah76-bot.github.io/Luki-platform/
 - **Repository:** https://github.com/lukiirwansyah76-bot/Luki-platform
-- **Brand:** LUKI DIGITAL VISION
+- **Nama produk:** BHA-BHAN
+- **Merek induk:** LUKI DIGITAL VISION
 
-## Fitur aplikasi
+## Fitur yang sudah ada di kode
 
-- Login dan pendaftaran akun melalui Supabase Auth
-- Upload video ke Supabase Storage
-- Feed video publik dengan judul, caption, dan hashtag
-- Like dan komentar yang tersimpan di database
+- Login dan pendaftaran melalui Supabase Auth
+- Upload video ke Supabase Storage (MP4, WebM, MOV; batas aplikasi 250 MB)
+- Feed video publik dari tabel cloud
+- Like dan komentar cloud
 - Pencarian video
-- Salin dan bagikan tautan video langsung
-- Profil kreator, dashboard, dan Activity Center
-- Ruang LIVE berbasis WebRTC (beta)
+- Tautan berbagi video publik
+- Profil/dashboard dasar
+- Activity Center lokal pada perangkat
+- LIVE WebRTC beta melalui Supabase Realtime
 
-## Kontrak data Supabase yang dipakai aplikasi saat ini
+Catatan: daftar fitur di atas adalah inventaris kode, bukan klaim bahwa seluruh alur sudah lolos uji produksi. Profil, follow komunitas, statistik tertentu, dan aktivitas masih memiliki bagian yang tersimpan lokal atau belum terhubung penuh ke backend.
 
-- **Storage bucket:** `luki-videos`
+## Kontrak backend yang digunakan aplikasi
+
+- **Supabase Storage bucket:** `luki-videos`
 - **Tabel video:** `public.luki_videos`
-  - `id`, `user_id`, `title`, `caption`, `storage_path`, `visibility`, `created_at`
-- **Tabel Like:** `public.luki_video_likes`
-- **Tabel komentar:** `public.luki_video_comments`
-- **Migrasi Like dan komentar:** `supabase/migrations/20261208_luki_video_interactions.sql`
-- **Perbaikan trigger signup:** `supabase/fix_signup_trigger.sql`
+  - Kolom yang dipakai aplikasi: `id`, `user_id`, `title`, `caption`, `storage_path`, `visibility`, `created_at`
+- **Tabel interaksi:** `public.luki_video_likes` dan `public.luki_video_comments`
+- **Migrasi interaksi awal:** `supabase/migrations/20261208_luki_video_interactions.sql`
+- **Migrasi pembatasan akses interaksi video privat:** `supabase/migrations/20261209_bha_bhan_private_interactions_rls.sql`
+- **Perbaikan trigger signup historis:** `supabase/fix_signup_trigger.sql`
 
-Bucket video dikonfigurasi publik agar video berstatus publik dapat ditonton tanpa login. Upload dan penghapusan tetap dibatasi ke folder pemilik melalui kebijakan Storage/RLS.
+### Urutan migrasi
 
-## Catatan skema lama
+1. Pastikan proyek Supabase yang dipakai adalah proyek BHA-BHAN/LUKI PLATFORM, bukan proyek WEB3 VISION ADS.
+2. Periksa struktur aktual `luki_videos`, tabel interaksi, dan policies yang sudah ada.
+3. Jika migrasi interaksi awal belum diterapkan, tinjau lalu jalankan `20261208_luki_video_interactions.sql`.
+4. Jalankan `20261209_bha_bhan_private_interactions_rls.sql` untuk membatasi pembacaan likes/komentar pada video publik atau video milik pengguna yang sedang login.
+5. Uji dengan dua akun berbeda: video publik, video privat, like, komentar, dan penghapusan.
 
-`supabase/schema.sql` merupakan skema V3 terdahulu yang memakai tabel `public.videos`, `public.likes`, dan `public.comments`. Aplikasi V1.8 memakai tabel `luki_videos`, `luki_video_likes`, dan `luki_video_comments`. Jangan menjalankan skema lama sebagai pengganti database aktif tanpa meninjau dan menyesuaikannya terlebih dahulu.
+**Penting:** migrasi baru di repository belum berarti sudah diterapkan ke database Supabase. Jangan menjalankan `supabase/schema.sql` lama sebagai pengganti database aktif. File itu memakai tabel lama `videos`, `likes`, dan `comments`, bukan kontrak aplikasi saat ini.
 
-## Batasan yang masih diketahui
+## Pekerjaan lanjutan yang masih perlu validasi/backend
 
-- LIVE masih beta. Koneksi WebRTC saat ini mengandalkan STUN; jaringan tertentu mungkin membutuhkan TURN agar koneksi antarpengguna stabil.
-- Pengujian video lintas perangkat dan pemeriksaan kebijakan Supabase harus dilakukan pada akun/perangkat nyata.
-- Tautan berbagi hanya berlaku untuk video publik yang sudah tersimpan di cloud.
+- Profil kreator tersimpan di cloud dan tampil lintas perangkat.
+- Follow/unfollow akun nyata dan feed Mengikuti.
+- Statistik dashboard yang dihitung dari data cloud.
+- Activity Center lintas perangkat dan hanya mencatat aksi yang berhasil.
+- Moderasi komentar dan privasi seluruh interaksi.
+- LIVE lintas jaringan; TURN mungkin diperlukan pada jaringan yang membatasi koneksi peer-to-peer.
+- Uji signup akun baru, login, upload, playback, dan akses dua akun pada perangkat nyata.
 
+## Keamanan dan batasan
+
+- Kunci Supabase yang boleh berada di frontend hanya publishable/anon key dengan RLS aktif. Jangan pernah memasukkan service-role key ke HTML atau JavaScript publik.
+- Bucket video publik berarti file dengan URL publik dapat diakses siapa pun yang memiliki URL; gunakan visibility dan kebijakan aplikasi dengan pemahaman batasan tersebut.
+- Pengujian statis kode tidak dapat membuktikan status RLS aktif atau keberhasilan deployment/runtime.
