@@ -1897,6 +1897,7 @@ function togglePublicProfileFollow(){
  const panel=document.getElementById('publicCreatorProfile');
  const id=panel.dataset.creatorId;
  if(!id)return;
+ if(isCloudCreatorId(id)){toggleCloudCreatorFollow(id,document.getElementById('publicProfileFollowButton'));return;}
  let following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
  if(following.includes(id)){
   following=following.filter(item=>item!==id);
@@ -2089,7 +2090,65 @@ function filterCreators(category,button){
  applyCreatorFilters();
 }
 
+function isCloudCreatorId(id){
+ return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(id||''));
+}
+
+async function toggleCloudCreatorFollow(id,button){
+ const client=window.lukiSupabase;
+ if(!client){alert('Koneksi Supabase belum tersedia.');return;}
+ const session=await client.auth.getSession();
+ if(session.error){alert('Gagal memeriksa login: '+session.error.message);return;}
+ const user=session.data.session&&session.data.session.user;
+ if(!user){alert('Silakan login untuk mengikuti kreator.');return;}
+ if(user.id===id){alert('Kamu tidak bisa mengikuti akun sendiri.');return;}
+ if(button)button.disabled=true;
+ try{
+  const existing=await client.from('bha_creator_follows').select('follower_id').eq('follower_id',user.id).eq('following_id',id).maybeSingle();
+  if(existing.error)throw existing.error;
+  if(existing.data){
+   const removed=await client.from('bha_creator_follows').delete().eq('follower_id',user.id).eq('following_id',id);
+   if(removed.error)throw removed.error;
+  }else{
+   const added=await client.from('bha_creator_follows').insert({follower_id:user.id,following_id:id});
+   if(added.error)throw added.error;
+  }
+  if(button)button.textContent=existing.data?'＋ Follow':'✓ Following';
+  await refreshCloudCreatorFollowStats(id);
+  const panel=document.getElementById('publicCreatorProfile');
+  if(panel&&panel.dataset.creatorId===id)await refreshCloudCreatorFollowStats(id,true);
+ }catch(error){
+  console.error('BHA-BHAN cloud follow:',error);
+  alert('Follow cloud belum berhasil. Pastikan migrasi bha_bhan_creator_follows sudah dijalankan di Supabase. Detail: '+(error.message||'Kesalahan database'));
+ }finally{if(button)button.disabled=false;}
+}
+
+async function refreshCloudCreatorFollowStats(creatorId,isOwnProfile=false){
+ const client=window.lukiSupabase;
+ if(!client||!isCloudCreatorId(creatorId))return;
+ try{
+  const [followers,following]=await Promise.all([
+   client.from('bha_creator_follows').select('*',{count:'exact',head:true}).eq('following_id',creatorId),
+   client.from('bha_creator_follows').select('*',{count:'exact',head:true}).eq('follower_id',creatorId)
+  ]);
+  if(followers.error)throw followers.error;
+  if(following.error)throw following.error;
+  if(isOwnProfile){
+   const a=document.getElementById('followerCount');
+   const b=document.getElementById('followingCount');
+   if(a)a.textContent=String(followers.count||0);
+   if(b)b.textContent=String(following.count||0);
+  }
+  const panel=document.getElementById('publicCreatorProfile');
+  if(panel&&panel.dataset.creatorId===creatorId){
+   const stats=document.getElementById('publicProfileStats');
+   if(stats)stats.textContent=(followers.count||0)+' pengikut · '+(following.count||0)+' mengikuti';
+  }
+ }catch(error){console.warn('Follow stats belum tersedia:',error.message);}
+}
+
 function toggleCommunityFollow(id,button){
+ if(isCloudCreatorId(id)){toggleCloudCreatorFollow(id,button);return;}
  let following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
  if(following.includes(id)){
   following=following.filter(item=>item!==id);
@@ -2161,11 +2220,13 @@ function loadProfile(){
   linksOpen.href=safeLink||'#';linksOpen.hidden=!safeLink;
   linksOpen.textContent=safeLink||'Belum ada tautan bio.';
  }
- // These values are not backed by a cloud follow system yet.
+ // Cloud follower totals are shown only when a real authenticated UUID is available.
  const followButton=document.getElementById('followButton');
  if(followButton)followButton.hidden=true;
+ const userId=window.lukiCurrentUserId;
  document.getElementById('followerCount').textContent='—';
  document.getElementById('followingCount').textContent='—';
+ if(userId&&isCloudCreatorId(userId))refreshCloudCreatorFollowStats(userId,true);
 }
 
 // LUKI V2.8 ACTIVITY ENGINE
