@@ -1003,30 +1003,67 @@ fileInput.addEventListener('change',function(){
  document.getElementById('uploadStatus').textContent='Video siap dipratinjau: '+file.name;
 });
 function updateDashboard(){
- const likes=Number(localStorage.getItem('luki_likes')||0);
  const uploaded=Number(localStorage.getItem('luki_uploaded')||0);
- const posts=uploaded;
- const followers=localStorage.getItem('luki_following')==='true'?1:0;
- const following=localStorage.getItem('luki_following')==='true'?1:0;
-
  const profilePosts=document.getElementById('posts');
- if(profilePosts) profilePosts.textContent=posts;
-
- document.getElementById('dashPosts').textContent=posts;
- document.getElementById('dashLikes').textContent=likes;
- const videoCards=document.querySelectorAll('#videoFeed article.video');
- const comments=Array.from(videoCards).reduce((total,card)=>{
-  return total+getVideoState(card).comments.length;
- },0);
- const dashComments=document.getElementById('dashComments');
- if(dashComments) dashComments.textContent=comments;
- document.getElementById('dashFollowers').textContent=followers;
- const dashFollowing=document.getElementById('dashFollowing');
- if(dashFollowing) dashFollowing.textContent=following;
+ if(profilePosts) profilePosts.textContent=String(uploaded);
+ const dashPosts=document.getElementById('dashPosts');
+ if(dashPosts) dashPosts.textContent=String(uploaded);
  const dashUploads=document.getElementById('dashUploads');
- if(dashUploads) dashUploads.textContent=uploaded;
- document.getElementById('dashActivity').textContent=
- 'Uploaded videos: '+uploaded+' · Total likes: '+likes+' · Total comments: '+comments;
+ if(dashUploads) dashUploads.textContent=String(uploaded);
+ // Local-only counters are not presented as cloud statistics.
+ const dashFollowers=document.getElementById('dashFollowers');
+ const dashFollowing=document.getElementById('dashFollowing');
+ if(dashFollowers) dashFollowers.textContent='—';
+ if(dashFollowing) dashFollowing.textContent='—';
+ refreshBhaCloudDashboard();
+}
+
+let bhaDashboardSyncPromise=null;
+let bhaDashboardLastSync=0;
+async function refreshBhaCloudDashboard(force=false){
+ const client=window.lukiSupabase;
+ const userId=window.lukiCurrentUserId;
+ if(!client || !userId) return;
+ const now=Date.now();
+ if(bhaDashboardSyncPromise) return bhaDashboardSyncPromise;
+ if(!force && now-bhaDashboardLastSync<10000) return;
+ bhaDashboardLastSync=now;
+ bhaDashboardSyncPromise=(async()=>{
+  try{
+   const videos=await client.from('luki_videos').select('id',{count:'exact'}).eq('user_id',userId);
+   if(videos.error) throw videos.error;
+   const ids=(videos.data||[]).map(row=>row.id);
+   let likesCount=0,commentsCount=0;
+   if(ids.length){
+    const [likes,comments]=await Promise.all([
+     client.from('luki_video_likes').select('id',{count:'exact',head:true}).in('video_id',ids),
+     client.from('luki_video_comments').select('id',{count:'exact',head:true}).in('video_id',ids)
+    ]);
+    if(likes.error) throw likes.error;
+    if(comments.error) throw comments.error;
+    likesCount=likes.count||0;
+    commentsCount=comments.count||0;
+   }
+   const totalVideos=videos.count||0;
+   const posts=document.getElementById('posts');
+   const dashPosts=document.getElementById('dashPosts');
+   const dashUploads=document.getElementById('dashUploads');
+   const dashLikes=document.getElementById('dashLikes');
+   const dashComments=document.getElementById('dashComments');
+   if(posts) posts.textContent=String(totalVideos);
+   if(dashPosts) dashPosts.textContent=String(totalVideos);
+   if(dashUploads) dashUploads.textContent=String(totalVideos);
+   if(dashLikes) dashLikes.textContent=String(likesCount);
+   if(dashComments) dashComments.textContent=String(commentsCount);
+   const activity=document.getElementById('dashActivity');
+   if(activity) activity.textContent='Video cloud: '+totalVideos+' · Like diterima: '+likesCount+' · Komentar diterima: '+commentsCount;
+  }catch(error){
+   console.error('BHA-BHAN cloud dashboard:',error);
+  }finally{
+   bhaDashboardSyncPromise=null;
+  }
+ })();
+ return bhaDashboardSyncPromise;
 }
 
 
