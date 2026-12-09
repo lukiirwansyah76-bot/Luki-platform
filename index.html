@@ -2064,7 +2064,7 @@ function toggleCommunityFollow(id,button){
   button.textContent='✓ Following';
  }
  localStorage.setItem('luki_community_following',JSON.stringify(following));
- document.getElementById('communityStatus').textContent=following.length+' creators followed.';
+ document.getElementById('communityStatus').textContent=following.length+' kreator diikuti · tersimpan hanya di perangkat ini.';
 }
 
 function restoreCommunityFollows(){
@@ -2097,7 +2097,7 @@ function restoreCommunityFollows(){
   profileButton.textContent=following.includes(profileId)?'✓ Following':'＋ Follow';
  }
 
- document.getElementById('communityStatus').textContent=following.length+' creators followed.';
+ document.getElementById('communityStatus').textContent=following.length+' kreator diikuti · tersimpan hanya di perangkat ini.';
 }
 
 function editProfile(){
@@ -2213,8 +2213,7 @@ function loadProfile(){
 
  wrap('likeVideo','Tombol Like video digunakan');
  wrap('commentVideo','Tombol komentar digunakan');
- wrap('toggleFollow','Status Follow profil diubah');
- wrap('toggleCommunityFollow','Status Follow kreator diubah');
+ // Follow actions are local-only placeholders; do not log them as cloud activity.
 
  const originalPublish=window.publishVideo;
  if(typeof originalPublish==='function'){
