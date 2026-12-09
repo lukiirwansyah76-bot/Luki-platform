@@ -1845,6 +1845,49 @@ function toggleFollow(){
   // Following your own profile is not a valid community action.
   alert('Ini profil akunmu sendiri. Cari kreator lain di Creator Community untuk mengikuti mereka.');
 }
+window.bhaCloudCreators=window.bhaCloudCreators||[];
+
+async function loadCloudCreatorDirectory(){
+ const client=window.lukiSupabase;
+ const directory=document.getElementById('creatorDirectory');
+ const status=document.getElementById('communityStatus');
+ if(!client||!directory)return;
+ try{
+  const result=await client.from('profiles')
+   .select('user_id,username,display_name')
+   .order('display_name',{ascending:true})
+   .limit(100);
+  if(result.error)throw result.error;
+  window.bhaCloudCreators=(result.data||[]).filter(p=>p.user_id);
+  directory.querySelectorAll('[data-cloud-creator="true"]').forEach(card=>card.remove());
+  const currentId=window.lukiCurrentUserId||null;
+  window.bhaCloudCreators.forEach(profile=>{
+   const id=profile.user_id;
+   const name=String(profile.display_name||profile.username||'LUKI Creator').trim();
+   const username=String(profile.username||'creator').trim();
+   const card=document.createElement('article');
+   card.className='video creator-card';
+   card.dataset.creatorId=id;
+   card.dataset.cloudCreator='true';
+   const avatar=document.createElement('div');avatar.className='community-avatar';avatar.textContent=name.charAt(0).toUpperCase();
+   const title=document.createElement('strong');title.textContent=name;
+   const meta=document.createElement('p');meta.className='muted';meta.textContent='@'+username+' · Kreator BHA-BHAN';
+   const bio=document.createElement('p');bio.className='muted';bio.textContent='Kreator terdaftar di BHA-BHAN.';
+   const view=document.createElement('button');view.type='button';view.className='secondary';view.textContent='Lihat Profil';view.addEventListener('click',()=>openCreatorProfile(id));
+   const follow=document.createElement('button');follow.type='button';follow.textContent='＋ Follow';
+   if(currentId===id){follow.disabled=true;follow.textContent='Akun Kamu';}
+   else follow.addEventListener('click',()=>toggleCommunityFollow(id,follow));
+   card.append(avatar,title,meta,bio,view,follow);
+   directory.appendChild(card);
+  });
+  if(status)status.textContent=window.bhaCloudCreators.length+' akun kreator ditemukan dari database. Akun demo/lokal tetap ditampilkan terpisah.';
+  restoreCommunityFollows();
+ }catch(error){
+  console.warn('Direktori kreator cloud:',error);
+  if(status)status.textContent='Direktori cloud belum dapat dimuat: '+(error.message||'Periksa izin baca tabel profiles.');
+ }
+}
+
 function openCreatorProfile(id){
  const creators={
   web3explorer:{
@@ -1861,6 +1904,15 @@ function openCreatorProfile(id){
 
  let creator=creators[id];
  let isCustom=false;
+ let isCloud=false;
+
+ if(!creator){
+  const cloud=(window.bhaCloudCreators||[]).find(p=>p.user_id===id);
+  if(cloud){
+   creator={name:cloud.display_name||cloud.username||'LUKI Creator',username:'@'+(cloud.username||'creator'),bio:'Kreator terdaftar di BHA-BHAN.'};
+   isCloud=true;
+  }
+ }
 
  if(!creator){
   const customCreators=JSON.parse(localStorage.getItem('luki_custom_creators')||'[]');
@@ -1883,12 +1935,15 @@ function openCreatorProfile(id){
  document.getElementById('publicProfileName').textContent=creator.name;
  document.getElementById('publicProfileUsername').textContent=creator.username;
  document.getElementById('publicProfileBio').textContent=creator.bio;
- document.getElementById('publicProfileStats').textContent=isCustom?'Community Creator · Member profile':'Community Creator · Demo profile';
+ document.getElementById('publicProfileStats').textContent=isCloud?'Memuat statistik cloud…':(isCustom?'Community Creator · Member profile':'Community Creator · Demo profile');
  document.getElementById('editCreatorButton').hidden=!isCustom;
  document.getElementById('deleteCreatorButton').hidden=!isCustom;
+ document.getElementById('publicProfileFollowButton').disabled=!!(isCloud&&id===window.lukiCurrentUserId);
+ if(isCloud&&id===window.lukiCurrentUserId)document.getElementById('publicProfileFollowButton').textContent='Akun Kamu';
 
  const following=JSON.parse(localStorage.getItem('luki_community_following')||'[]');
- document.getElementById('publicProfileFollowButton').textContent=following.includes(id)?'✓ Following':'＋ Follow';
+ if(!isCloud||id!==window.lukiCurrentUserId)document.getElementById('publicProfileFollowButton').textContent=following.includes(id)?'✓ Following':'＋ Follow';
+ if(isCloud){refreshCloudCreatorFollowStats(id);loadCloudFollowButtonState(id);}
  panel.hidden=false;
  panel.scrollIntoView({behavior:'smooth'});
 }
@@ -2121,6 +2176,18 @@ async function toggleCloudCreatorFollow(id,button){
   console.error('BHA-BHAN cloud follow:',error);
   alert('Follow cloud belum berhasil. Pastikan migrasi bha_bhan_creator_follows sudah dijalankan di Supabase. Detail: '+(error.message||'Kesalahan database'));
  }finally{if(button)button.disabled=false;}
+}
+
+async function loadCloudFollowButtonState(creatorId){
+ const client=window.lukiSupabase;
+ const button=document.getElementById('publicProfileFollowButton');
+ const userId=window.lukiCurrentUserId;
+ if(!client||!button||!userId||userId===creatorId)return;
+ try{
+  const result=await client.from('bha_creator_follows').select('following_id').eq('follower_id',userId).eq('following_id',creatorId).maybeSingle();
+  if(result.error)throw result.error;
+  button.textContent=result.data?'✓ Following':'＋ Follow';
+ }catch(error){console.warn('Status Follow cloud:',error.message);}
 }
 
 async function refreshCloudCreatorFollowStats(creatorId,isOwnProfile=false){
@@ -2472,6 +2539,7 @@ restoreCommunityFollows();
     syncVideoDeleteControls();
     loadLukiPublicVideos();
     restoreUploadedVideos();
+    loadCloudCreatorDirectory();
   });
 
   client.auth.getSession().then(function (result) {
@@ -2485,6 +2553,7 @@ restoreCommunityFollows();
     syncVideoDeleteControls();
     loadLukiPublicVideos();
     restoreUploadedVideos();
+    loadCloudCreatorDirectory();
   });
 })();
 
