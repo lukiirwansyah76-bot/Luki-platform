@@ -1606,14 +1606,19 @@ async function likeVideo(button){
  if(!card)return;
  const client=window.lukiSupabase;
  const videoId=card.dataset.videoId;
- if(!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId)){
+ const isCloudVideo=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId);
+ if(!isCloudVideo){
   const state=getVideoState(card);
   state.liked=!state.liked;
   saveVideoState(card,state);
   button.innerHTML=state.liked
-   ? '<span class="luki-action-icon">♥</span><span>Disukai</span>'
-   : '<span class="luki-action-icon">♥</span><span>Like</span>';
+   ? '<span class="luki-action-icon">♥</span><span>Disukai · lokal</span>'
+   : '<span class="luki-action-icon">♥</span><span>Like · lokal</span>';
   button.classList.toggle('liked',state.liked);
+  return;
+ }
+ if(!client){
+  alert('Koneksi Supabase belum tersedia. Like belum disimpan.');
   return;
  }
  try{
@@ -1655,10 +1660,31 @@ async function commentVideo(button){
  if(!card)return;
  const client=window.lukiSupabase;
  const videoId=card.dataset.videoId;
- const value=prompt('Tulis komentar (maksimal 2.000 karakter):');
+ const isCloudVideo=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId);
+ let user=null;
+ if(isCloudVideo){
+  if(!client){
+   alert('Koneksi Supabase belum tersedia. Komentar belum dapat disimpan.');
+   return;
+  }
+  try{
+   const auth=await client.auth.getUser();
+   if(auth.error) throw auth.error;
+   user=auth.data.user;
+   if(!user){
+    alert('Login terlebih dahulu untuk berkomentar.');
+    return;
+   }
+  }catch(error){
+   console.error('LUKI comment auth:',error);
+   alert('Status login gagal diperiksa: '+(error.message||'Periksa koneksi.'));
+   return;
+  }
+ }
+ const value=prompt(isCloudVideo?'Tulis komentar (maksimal 2.000 karakter):':'Komentar demo (hanya tersimpan di perangkat ini):');
  if(!value || !value.trim())return;
  if(value.trim().length>2000){alert('Komentar maksimal 2.000 karakter.');return;}
- if(!client || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(videoId)){
+ if(!isCloudVideo){
   const state=getVideoState(card);
   state.comments.push({text:value.trim(),date:new Date().toLocaleString()});
   saveVideoState(card,state);
@@ -1667,10 +1693,6 @@ async function commentVideo(button){
   return;
  }
  try{
-  const auth=await client.auth.getUser();
-  if(auth.error) throw auth.error;
-  const user=auth.data.user;
-  if(!user){alert('Login terlebih dahulu untuk berkomentar.');return;}
   button.disabled=true;
   const result=await client.from('luki_video_comments').insert({
    video_id:videoId,user_id:user.id,body:value.trim()
@@ -1680,12 +1702,11 @@ async function commentVideo(button){
   updateDashboard();
  }catch(error){
   console.error('LUKI comment:',error);
-  alert('Komentar gagal disimpan: '+error.message);
+  alert('Komentar gagal disimpan: '+(error.message||'Periksa kebijakan Supabase.'));
  }finally{
   button.disabled=false;
  }
 }
-
 async function publishVideo(){
  const file=fileInput.files[0];
  const status=document.getElementById('uploadStatus');
