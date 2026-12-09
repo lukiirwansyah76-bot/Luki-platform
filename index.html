@@ -1292,32 +1292,45 @@ function createStoredVideoCard(record){
 
 async function restoreUploadedVideos(){
  try{
-  const records=await getVideoRecords();
-    const status=document.getElementById('uploadStatus');
-    if(status) status.textContent='Pemeriksaan database: '+records.length+' video ditemukan.';
-  records.sort((a,b)=>b.createdAt-a.createdAt);
-
   const feed=document.getElementById('videoFeed');
   if(!feed) throw new Error('Video feed tidak ditemukan');
-
+  const client=window.lukiSupabase;
+  if(!client){
+   // Jangan tampilkan salinan lokal sebelum identitas akun terverifikasi.
+   feed.querySelectorAll('article.video[data-local-backup="true"]').forEach(card=>card.remove());
+   return;
+  }
+  const auth=await client.auth.getUser();
+  if(auth.error) throw auth.error;
+  const user=auth.data.user;
+  if(!user){
+   feed.querySelectorAll('article.video[data-local-backup="true"]').forEach(card=>card.remove());
+   localStorage.setItem('luki_uploaded','0');
+   return;
+  }
+  const allRecords=await getVideoRecords();
+  // IndexedDB adalah cache perangkat, bukan sumber otorisasi. Hanya pulihkan
+  // video milik akun yang sedang login.
+  const records=allRecords.filter(record=>record && record.user_id===user.id);
+  const status=document.getElementById('uploadStatus');
+  if(status) status.textContent='Cadangan lokal akun ini: '+records.length+' video.';
+  records.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
   records.forEach(record=>{
    const exists=Array.from(feed.querySelectorAll('article.video'))
     .some(card=>card.dataset.videoId===String(record.id));
-
    if(exists)return;
-
    const card=createStoredVideoCard(record);
+   card.dataset.localBackup='true';
    feed.prepend(card);
   });
-
   localStorage.setItem('luki_uploaded',String(records.length));
   const posts=document.getElementById('posts');
   if(posts) posts.textContent=String(records.length);
   updateDashboard();
  }catch(error){
-  console.error('LUKI restore error:',error);
+  console.error('BHA-BHAN local restore error:',error);
   const status=document.getElementById('uploadStatus');
-  if(status) status.textContent='Gagal memulihkan video. Periksa dukungan penyimpanan browser.';
+  if(status) status.textContent='Cadangan lokal belum dapat dipulihkan. Video cloud tetap dimuat terpisah.';
  }
 }
 // END LUKI_VIDEO_DB_V1
@@ -2317,6 +2330,7 @@ restoreCommunityFollows();
     window.lukiCurrentUserId=session ? session.user.id : null;
     syncVideoDeleteControls();
     loadLukiPublicVideos();
+    restoreUploadedVideos();
   });
 
   client.auth.getSession().then(function (result) {
@@ -2328,6 +2342,7 @@ restoreCommunityFollows();
     window.lukiCurrentUserId=result.data.session ? result.data.session.user.id : null;
     syncVideoDeleteControls();
     loadLukiPublicVideos();
+    restoreUploadedVideos();
   });
 })();
 
