@@ -786,7 +786,7 @@ body.luki-section-mode main>section#creatorDashboard.luki-active-section{width:1
  }
 }
 
-</style>
+\n#videoFeed article.video.bha-following-hidden{display:none!important;}\nbody.luki-video-home #feed .bha-feed-tab{cursor:pointer;touch-action:manipulation;}\n</style>
 
 <!-- LUKI_SUPABASE_BOOTSTRAP -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -2789,5 +2789,92 @@ if ('serviceWorker' in navigator) {
   });
 }
 </script>
+
+<script>
+/* BHA-BHAN FEED TABS — For You + Following */
+(function initBhaFeedTabs(){
+ const tabs=document.getElementById('bhaFeedTabs');
+ const feed=document.getElementById('videoFeed');
+ if(!tabs||!feed||tabs.dataset.ready==='1')return;
+ tabs.dataset.ready='1';
+ let mode='for-you';
+ let followedIds=new Set();
+ let followingLoaded=false;
+ const status=document.getElementById('videoFeedStatus');
+ function paint(){
+  const cards=Array.from(feed.querySelectorAll('article.video'));
+  let visible=0;
+  cards.forEach(card=>{
+   const show=mode==='for-you'||followedIds.has(card.dataset.ownerId||'');
+   card.classList.toggle('bha-following-hidden',!show);
+   if(show&&!card.classList.contains('luki-search-hidden'))visible++;
+  });
+  let empty=feed.querySelector('.bha-following-empty');
+  if(mode==='following'&&visible===0){
+   if(!empty){empty=document.createElement('div');empty.className='bha-following-empty';empty.style.cssText='padding:30px 20px;text-align:center;color:#d4dbe7;';feed.appendChild(empty);}
+   empty.textContent=followingLoaded
+    ? (followedIds.size?'Kreator yang kamu ikuti belum mengunggah video publik.':'Kamu belum mengikuti kreator. Buka Creator Community untuk mulai Follow.')
+    : 'Memuat video dari kreator yang kamu ikuti...';
+  }else if(empty)empty.remove();
+  if(status&&mode==='following'){
+   status.textContent=followingLoaded
+    ? followedIds.size+' kreator diikuti · '+visible+' video ditampilkan.'
+    : 'Mengambil daftar kreator yang kamu ikuti...';
+  }
+ }
+ async function loadFollowing(){
+  const client=window.lukiSupabase;
+  const userId=window.lukiCurrentUserId;
+  followedIds=new Set();followingLoaded=false;paint();
+  if(!client||!userId){
+   followingLoaded=true;paint();
+   if(status)status.textContent='Login untuk melihat video dari kreator yang kamu ikuti.';
+   return;
+  }
+  try{
+   const result=await client.from('bha_creator_follows').select('following_id').eq('follower_id',userId);
+   if(result.error)throw result.error;
+   followedIds=new Set((result.data||[]).map(row=>row.following_id).filter(Boolean));
+  }catch(error){
+   console.warn('BHA following feed:',error);
+   followedIds=new Set();
+   if(status)status.textContent='Feed Mengikuti belum tersedia. Pastikan migrasi bha_creator_follows sudah dijalankan dan izin baca aktif.';
+  }finally{followingLoaded=true;paint();}
+ }
+ function setMode(next){
+  if(next==='live'){
+   const link=document.querySelector('footer.bha-bottom-nav a[href="#live"], nav a[href="#live"]');
+   if(link)link.click();
+   else location.hash='live';
+   return;
+  }
+  mode=next;
+  tabs.querySelectorAll('.bha-feed-tab').forEach(tab=>{
+   const active=(tab.dataset.feedMode||'')===mode;
+   tab.classList.toggle('active',active);
+   tab.setAttribute('aria-pressed',active?'true':'false');
+  });
+  if(mode==='following')loadFollowing();
+  else{const empty=feed.querySelector('.bha-following-empty');if(empty)empty.remove();paint();}
+  feed.scrollTop=0;
+  if(typeof applyLukiVideoSearch==='function')applyLukiVideoSearch();
+ }
+ tabs.querySelectorAll('.bha-feed-tab').forEach((tab,index)=>{
+  const key=index===0?'following':index===1?'for-you':'live';
+  tab.dataset.feedMode=key;
+  tab.setAttribute('role','button');
+  tab.setAttribute('tabindex','0');
+  tab.setAttribute('aria-pressed',key==='for-you'?'true':'false');
+  const activate=()=>setMode(key);
+  tab.addEventListener('click',activate);
+  tab.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();activate();}});
+ });
+ const observer=new MutationObserver(()=>{if(mode==='following')paint();});
+ observer.observe(feed,{childList:true,subtree:false});
+ window.addEventListener('bha-auth-changed',()=>{if(mode==='following')loadFollowing();});
+ window.bhaRefreshFollowingFeed=()=>{if(mode==='following')loadFollowing();};
+})();
+</script>
+
 </body>
 </html>
