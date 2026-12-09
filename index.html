@@ -2365,6 +2365,7 @@ restoreCommunityFollows();
   client.auth.onAuthStateChange(function (_event, session) {
     showUser(session ? session.user : null);
     window.lukiCurrentUserId=session ? session.user.id : null;
+    updateDashboard();
     syncVideoDeleteControls();
     loadLukiPublicVideos();
     restoreUploadedVideos();
@@ -2377,6 +2378,7 @@ restoreCommunityFollows();
     }
     showUser(result.data.session ? result.data.session.user : null);
     window.lukiCurrentUserId=result.data.session ? result.data.session.user.id : null;
+    updateDashboard();
     syncVideoDeleteControls();
     loadLukiPublicVideos();
     restoreUploadedVideos();
