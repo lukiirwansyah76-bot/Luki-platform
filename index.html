@@ -2540,6 +2540,7 @@ restoreCommunityFollows();
     loadLukiPublicVideos();
     restoreUploadedVideos();
     loadCloudCreatorDirectory();
+    if(window.bhaRefreshFollowingFeed)window.bhaRefreshFollowingFeed();
   });
 
   client.auth.getSession().then(function (result) {
