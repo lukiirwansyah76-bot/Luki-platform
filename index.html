@@ -1036,23 +1036,37 @@ async function refreshBhaCloudDashboard(force=false){
  bhaDashboardLastSync=now;
  bhaDashboardSyncPromise=(async()=>{
   try{
-   const videos=await client.from('luki_videos').select('id',{count:'exact'}).eq('user_id',userId);
-   if(videos.error) throw videos.error;
-   const ids=(videos.data||[]).map(row=>row.id);
+   // Ambil seluruh ID video secara bertahap; respons PostgREST dibatasi ukuran halaman.
+   const pageSize=500;
+   const ids=[];
+   let totalVideos=0;
+   for(let offset=0;;offset+=pageSize){
+    const page=await client.from('luki_videos')
+     .select('id',{count:offset===0?'exact':undefined})
+     .eq('user_id',userId)
+     .order('created_at',{ascending:true})
+     .range(offset,offset+pageSize-1);
+    if(page.error) throw page.error;
+    if(offset===0) totalVideos=page.count||0;
+    const rows=page.data||[];
+    ids.push(...rows.map(row=>row.id));
+    if(rows.length<pageSize) break;
+   }
    let likesCount=0,commentsCount=0;
-   if(ids.length){
+   // Keep each IN filter small to avoid URL/query-size limits.
+   for(let offset=0;offset<ids.length;offset+=100){
+    const batch=ids.slice(offset,offset+100);
     const [likes,comments]=await Promise.all([
-     client.from('luki_video_likes').select('id',{count:'exact',head:true}).in('video_id',ids),
-     client.from('luki_video_comments').select('id',{count:'exact',head:true}).in('video_id',ids)
+     client.from('luki_video_likes').select('id',{count:'exact',head:true}).in('video_id',batch),
+     client.from('luki_video_comments').select('id',{count:'exact',head:true}).in('video_id',batch)
     ]);
     if(likes.error) throw likes.error;
     if(comments.error) throw comments.error;
-    likesCount=likes.count||0;
-    commentsCount=comments.count||0;
+    likesCount+=likes.count||0;
+    commentsCount+=comments.count||0;
    }
    // Ignore a response belonging to the previous account after logout/account switch.
    if(window.lukiCurrentUserId!==userId) return;
-   const totalVideos=videos.count||0;
    const posts=document.getElementById('posts');
    const dashPosts=document.getElementById('dashPosts');
    const dashUploads=document.getElementById('dashUploads');
