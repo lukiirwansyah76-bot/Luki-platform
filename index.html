@@ -1002,7 +1002,9 @@ fileInput.addEventListener('change',function(){
  preview.style.display='block';
  document.getElementById('uploadStatus').textContent='Video siap dipratinjau: '+file.name;
 });
+let bhaDashboardUserId=null;
 function resetBhaCloudDashboard(){
+ bhaDashboardUserId=null;
  bhaDashboardLastSync=0;
  const ids=['posts','dashPosts','dashUploads','dashLikes','dashComments'];
  ids.forEach(id=>{const el=document.getElementById(id);if(el)el.textContent='0';});
@@ -1013,6 +1015,7 @@ function resetBhaCloudDashboard(){
 function updateDashboard(){
  const userId=window.lukiCurrentUserId;
  if(!userId){resetBhaCloudDashboard();return;}
+ if(bhaDashboardUserId!==userId){bhaDashboardUserId=userId;bhaDashboardLastSync=0;}
  // Cloud-backed metrics are filled by refreshBhaCloudDashboard().
  const dashFollowers=document.getElementById('dashFollowers');
  const dashFollowing=document.getElementById('dashFollowing');
@@ -1066,6 +1069,7 @@ async function refreshBhaCloudDashboard(force=false){
    console.error('BHA-BHAN cloud dashboard:',error);
   }finally{
    bhaDashboardSyncPromise=null;
+   if(window.lukiCurrentUserId && window.lukiCurrentUserId!==userId) refreshBhaCloudDashboard(true);
   }
  })();
  return bhaDashboardSyncPromise;
