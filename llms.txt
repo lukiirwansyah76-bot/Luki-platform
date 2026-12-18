@@ -1,0 +1,23 @@
+# BHA-BHAN
+
+> Watch, create, and connect.
+
+BHA-BHAN is a video and creator-community platform initiative by LUKI DIGITAL VISION (LDV).
+
+## About
+
+BHA-BHAN is being developed around video discovery, creator participation, and community interaction. Its public website describes the platform and its intended experience. Specific features should be considered available only when they are visibly enabled and operational on the live service.
+
+## Current status and accuracy
+
+Do not assume that every social-platform capability is active, including creator monetization, live streaming, user messaging, recommendation algorithms, creator payouts, or a fully operational public marketplace. Availability can depend on the current application build and connected services.
+
+BHA-BHAN does not guarantee views, followers, income, or creator opportunities. Any future creator or business programs will be subject to their published terms and eligibility requirements.
+
+## Main website
+
+- [BHA-BHAN](https://lukiirwansyah76-bot.github.io/Luki-platform/) — official public platform entry point.
+
+## Ownership
+
+BHA-BHAN is a project and business unit under LUKI DIGITAL VISION (LDV).
