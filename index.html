@@ -1504,7 +1504,7 @@ async function shareVideoCard(card,button){
  const url=getPublicVideoShareUrl(card);if(!url)return;
  const title=card.querySelector('.reel-info strong')?.textContent||'Video BHA-BHAN';
  try{
-  if(navigator.share){await navigator.share({title,text:'Lihat video ini di BHA-BHAN — by LUKI DIGITAL VISION',url});}
+  if(navigator.share){await navigator.share({title,text:'Lihat video ini di BHA-BHAN',url});}
   else if(navigator.clipboard){await navigator.clipboard.writeText(url);button.querySelector('span:last-child').textContent='Tautan disalin';}
   else{window.prompt('Bagikan tautan video ini:',url);}
  }catch(error){if(error && error.name!=='AbortError')window.prompt('Salin tautan video ini:',url);}
